@@ -1,0 +1,15 @@
+// Práctica 5 · Comprobación posterior por superficie (ejecutar tras la remediación)
+let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna"]);
+let Corte = ago(2h);   // ajusta al momento en que terminaste la contención
+union
+ (EntraIdSignInEvents | where Timestamp > Corte and AccountUpn has_any (Usuarios)
+    | summarize Valor = strcat(count(), " inicios; fallidos: ", countif(ErrorCode != 0)) by Objeto = AccountUpn
+    | extend Superficie = "Identidad"),
+ (EmailEvents | where Timestamp > Corte and Subject has "Actualización de nómina"
+    | summarize Valor = strcat(count(), " mensajes nuevos de la campaña") by Objeto = SenderFromAddress
+    | extend Superficie = "Correo"),
+ (DeviceEvents | where Timestamp > Corte and DeviceName startswith "xdr-ws"
+    | where ActionType in ("ScheduledTaskCreated", "AntivirusDetection")
+    | summarize Valor = strcat(count(), " eventos: ", strcat_array(make_set(ActionType), ", ")) by Objeto = DeviceName
+    | extend Superficie = "Dispositivo")
+| project Superficie, Objeto, Valor

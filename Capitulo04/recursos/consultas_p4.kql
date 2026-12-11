@@ -1,0 +1,18 @@
+// Práctica 4 · Procesos relevantes en los equipos del caso
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where DeviceName startswith "xdr-ws"
+| where FileName in~ ("powershell.exe", "pwsh.exe", "schtasks.exe", "cmd.exe", "wscript.exe")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc
+
+// Práctica 4 · Archivos, tareas programadas y detecciones antivirus
+union
+ (DeviceFileEvents | where Timestamp > ago(7d) and DeviceName startswith "xdr-ws"
+    | where FolderPath has_any (@"C:\XdrLab", @"C:\test-MDATP-test")
+    | project Timestamp, DeviceName, Evento = ActionType, Detalle = FolderPath),
+ (DeviceEvents | where Timestamp > ago(7d) and DeviceName startswith "xdr-ws"
+    | where ActionType in ("ScheduledTaskCreated", "ScheduledTaskDeleted", "AntivirusDetection")
+    | project Timestamp, DeviceName, Evento = ActionType, Detalle = coalesce(FileName, tostring(AdditionalFields)))
+| order by Timestamp asc
