@@ -168,10 +168,10 @@ Para administrar permisos unificados de Defender, el portal es [https://security
 La incorporación mediante script local es adecuada para un laboratorio de hasta 10 dispositivos. No reutilices paquetes de otro tenant.
 
 1. En un navegador, abre [https://security.microsoft.com](https://security.microsoft.com) e inicia sesión como `analista.xdr@[TENANT].onmicrosoft.com` con permiso de **Security Administrator** o acceso completo equivalente a Defender for Endpoint.
-2. En el menú del portal, abre **Configuración > Puntos de conexión > Administración de dispositivos > Incorporación**. Si los nombres varían, usa la página oficial de incorporación desde el portal de Defender.
-3. En **Seleccionar sistema operativo para iniciar el proceso de incorporación**, selecciona la opción para Windows 10/11 cliente; **no** selecciones la opción general **Windows** que inicia el flujo distinto de Defender Deployment Tool.
-4. En **Tipo de conectividad**, selecciona **Estándar** salvo que la red del laboratorio ya esté preparada para **Simplificada (Streamlined)** y sus prerrequisitos oficiales.
-5. En **Método de implementación**, selecciona **Script local (hasta 10 dispositivos)** y **Descargar paquete de incorporación**.
+2. Ve directamente a [https://security.microsoft.com/securitysettings/endpoints/onboarding](https://security.microsoft.com/securitysettings/endpoints/onboarding). Si navegas por el portal, la ruta oficial actual es **Sistema > Configuración > Puntos de conexión > Administración de dispositivos > Incorporación**. La opción **Puntos de conexión > Administración de configuración > Panel** que aparece en algunas navegaciones abre otra sección; no es la página de incorporación.
+3. En **Seleccionar sistema operativo para iniciar el proceso de incorporación**, selecciona el grupo de versiones que incluya Windows 11; **no** selecciones la opción general **Windows**, que abre el flujo distinto de Defender deployment tool.
+4. En **Tipo de conectividad**, si el selector aparece, elige **Estándar** salvo que la red del laboratorio ya esté preparada para **Streamlined** y sus prerrequisitos oficiales.
+5. En **Método de implementación**, selecciona **Script local (hasta 10 dispositivos)** y luego **Descargar paquete de incorporación**. El ZIP esperado es `GatewayWindowsDefenderATPOnboardingPackage.zip`.
 6. Copia el ZIP de forma segura a XDR-WS01, extráelo en una carpeta local y confirma que contiene `WindowsDefenderATPLocalOnboardingScript.cmd`.
 7. Inicia sesión en Windows con una cuenta de administrador local. Abre **Símbolo del sistema > Ejecutar como administrador**, cambia a la carpeta extraída y ejecuta:
 
