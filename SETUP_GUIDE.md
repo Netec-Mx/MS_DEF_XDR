@@ -14,6 +14,8 @@
 
 > **Uso autorizado:** todos los cambios, correos, indicadores, pruebas EICAR y scripts de esta guía se ejecutan solamente en tenants y máquinas virtuales aislados, autorizados para el taller. No reutilices estos procedimientos en producción. No incluyas contraseñas, códigos MFA, tokens ni claves en el repositorio, capturas, bitácora o chat. Entrega credenciales temporales mediante el canal seguro aprobado y rótalas o elimínalas al terminar.
 
+Los enlaces a portales abren directamente la página funcional correspondiente y requieren iniciar sesión en el tenant del laboratorio con los permisos indicados. Si Microsoft cambia una ruta o el enlace te lleva a Inicio, usa la ruta de menú documentada junto a esa actividad y confirma que sigues en el tenant correcto.
+
 ## 1. Propósito y límites del diseño
 
 Esta guía prepara el tenant, las identidades, el correo y el endpoint del caso. El instructor valida los resultados observados; **no se garantiza** que Microsoft Defender genere una alerta, detección de riesgo o correlación de incidente concreta. La disponibilidad de señales depende de licencias, configuración, actividad, servicio y telemetría recibida.
@@ -80,23 +82,23 @@ Confirma la instalación de ambos módulos antes de continuar. No cambies la dir
 
 ### 3.1 Confirmar Microsoft 365 E5 y servicios
 
-1. Abre [https://admin.microsoft.com](https://admin.microsoft.com) e inicia sesión con la cuenta administrativa del tenant del participante.
-2. Ve a **Facturación > Licencias** (Billing > Licenses). Para ver licencias se requiere un rol de facturación o superior; si no tienes acceso, solicita la comprobación al administrador del tenant.
+1. Abre [Licencias del Centro de administración de Microsoft 365](https://admin.microsoft.com/Adminportal/Home#/licenses) e inicia sesión con la cuenta administrativa del tenant del participante.
+2. Confirma la suscripción en **Facturación > Licencias**. Para ver licencias se requiere un rol de facturación o superior; si no tienes acceso, solicita la comprobación al administrador del tenant.
 3. Confirma que la suscripción Microsoft 365 E5 está activa y que hay suficientes licencias para el analista y los cinco usuarios del caso.
-4. En **Usuarios > Usuarios activos**, abre cada usuario que utilizará las cargas de trabajo y revisa **Licencias y aplicaciones**. Asigna Microsoft 365 E5 y verifica que sus planes de servicio relevantes estén habilitados.
+4. Abre [Usuarios activos](https://admin.microsoft.com/Adminportal/Home#/users), selecciona cada usuario que utilizará las cargas de trabajo y revisa **Licencias y aplicaciones**. Asigna Microsoft 365 E5 y verifica que sus planes de servicio relevantes estén habilitados.
 5. Comprueba en el portal de Defender, Entra y Exchange que las capacidades aparecen. La etiqueta “E5” por sí sola no prueba que cada servicio esté aprovisionado, que el usuario tenga licencia asignada o que la capacidad esté habilitada.
 
 Microsoft documenta que Microsoft 365 E5 incluye Defender for Endpoint P2, Defender for Office 365 P2, Defender for Identity y Entra ID P2. Entra ID Protection requiere P2 para las capacidades completas de riesgo. Advanced Hunting y Defender XDR muestran datos de los productos licenciados y conectados; una licencia no genera por sí misma eventos.
 
 ### 3.2 Crear identidades y grupos
 
-En [https://entra.microsoft.com](https://entra.microsoft.com):
+En el [Centro de administración de Microsoft Entra](https://entra.microsoft.com):
 
-1. Ve a **Entra ID > Usuarios > Todos los usuarios > Nuevo usuario > Crear nuevo usuario**.
+1. Abre [Todos los usuarios](https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers) y selecciona **Nuevo usuario > Crear nuevo usuario**.
 2. Crea `analista.xdr` para la operación del taller; crea también `operador.soc` y `lector.soc` para verificar permisos.
 3. Crea los cinco usuarios del caso: `ana.mora`, `bruno.diaz`, `carla.rios`, `diego.luna` y `elena.vega`. Usa el dominio `@[TENANT].onmicrosoft.com`, asigna Microsoft 365 E5 a cada usuario y confirma que se aprovisiona su buzón de Exchange Online.
 4. Genera contraseñas iniciales únicas, fuerza el cambio en el primer inicio de sesión cuando corresponda y entrégalas fuera del repositorio. No incluyas contraseñas en el CSV, comandos, bitácora o capturas.
-5. Ve a **Entra ID > Grupos > Todos los grupos > Nuevo grupo**. Selecciona **Tipo de grupo: Seguridad** y **Tipo de pertenencia: Asignada**.
+5. Abre [Todos los grupos](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupsManagementMenuBlade/~/AllGroups) y selecciona **Nuevo grupo**. Configura **Tipo de grupo: Seguridad** y **Tipo de pertenencia: Asignada**.
 6. Crea `GRP-XDR-Lab-Usuarios` con los cinco usuarios del caso.
 7. Crea `GRP-XDR-Lote-Riesgo` con `ana.mora`, `bruno.diaz`, `carla.rios` y `diego.luna`. Mantén a `elena.vega` fuera del lote y compruébalo en **Miembros**.
 8. Crea los grupos de seguridad `GRP-XDR-Lab-Operadores` y `GRP-XDR-Lab-Lectores`; agrega únicamente `operador.soc` y `lector.soc`, respectivamente. Se usarán para asignar roles de Defender y el ámbito del dispositivo.
@@ -112,7 +114,7 @@ Aplica mínimo privilegio y limita la duración de las asignaciones al período 
 - Para comandos avanzados de Live Response, asegúrate además de que el rol RBAC unificado de Defender incluya las capacidades **Live response** necesarias. Un rol de Entra no garantiza por sí solo todos los permisos específicos de endpoint.
 - Conserva `bg-admin` como cuenta de emergencia excluida de las directivas de acceso condicional del laboratorio. Sigue la recomendación de Microsoft de mantener más de una cuenta de emergencia cloud-only, monitorizada y protegida; asigna a una segunda cuenta de recuperación un nombre interno distinto y no la uses en prácticas. No excluyas a los usuarios del caso de las políticas de riesgo.
 
-Para asignar roles: en Entra, abre **Entra ID > Roles y administradores**, selecciona el rol requerido, **Agregar asignaciones**, selecciona la cuenta y confirma. Comprueba en el rol la lista de asignaciones. Al finalizar el curso, elimina las asignaciones temporales que ya no se necesiten.
+Para asignar roles: abre [Roles y administradores de Entra](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/RolesAndAdministrators), selecciona el rol requerido, **Agregar asignaciones**, selecciona la cuenta y confirma. Comprueba en el rol la lista de asignaciones. Al finalizar el curso, elimina las asignaciones temporales que ya no se necesiten.
 
 Para configurar permisos del portal Defender en RBAC unificado:
 
@@ -127,14 +129,14 @@ Para configurar permisos del portal Defender en RBAC unificado:
 
 | Servicio/capacidad | URL y ruta | Licencia y permisos | Compatibilidad y resultado esperado |
 |---|---|---|---|
-| Microsoft 365 E5 | [Centro de administración](https://admin.microsoft.com) > **Facturación > Licencias**; después **Usuarios > Usuarios activos > Licencias y aplicaciones** | Microsoft 365 E5 asignado al analista y a los cinco usuarios del caso. Billing Administrator o rol superior para ver licencias. | Comprueba suscripción activa, usuarios licenciados y planes de servicio habilitados. E5 incluye MDE P2, MDO P2 y Entra ID P2 conforme a las páginas de licenciamiento enlazadas al final. |
-| Defender XDR | [https://security.microsoft.com](https://security.microsoft.com); seleccionar **Incidentes y alertas**, **Búsqueda** o **Centro de actividades** para iniciar el aprovisionamiento si aún no está activo | Licencia de seguridad elegible; Security Administrator u otro rol enumerado en los prerrequisitos para iniciar el servicio. | Defender XDR se activa automáticamente cuando un usuario elegible con permisos visita el portal. Elige y registra la ubicación de datos mostrada durante el primer aprovisionamiento; no supongas que se puede cambiar después. Esperado: aparecen las experiencias de incidentes, alertas, Advanced Hunting y Action Center. |
-| Defender for Endpoint P2 | [Portal Defender](https://security.microsoft.com) > **Configuración > Puntos de conexión** | MDE P2 incluido en E5; para acciones, RBAC de Defender y ámbito de grupo de dispositivo apropiado. | Windows 11 cliente compatible en ediciones admitidas y soportadas. XDR-WS01 debe aparecer incorporado y con estado del sensor activo. |
+| Microsoft 365 E5 | [Licencias](https://admin.microsoft.com/Adminportal/Home#/licenses); [Usuarios activos](https://admin.microsoft.com/Adminportal/Home#/users) > **Licencias y aplicaciones** | Microsoft 365 E5 asignado al analista y a los cinco usuarios del caso. Billing Administrator o rol superior para ver licencias. | Comprueba suscripción activa, usuarios licenciados y planes de servicio habilitados. E5 incluye MDE P2, MDO P2 y Entra ID P2 conforme a las páginas de licenciamiento enlazadas al final. |
+| Defender XDR | [Incidentes](https://security.microsoft.com/incidents), [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting) o [Centro de actividades](https://security.microsoft.com/action-center) para iniciar el aprovisionamiento si aún no está activo | Licencia de seguridad elegible; Security Administrator u otro rol enumerado en los prerrequisitos para iniciar el servicio. | Defender XDR se activa automáticamente cuando un usuario elegible con permisos visita el portal. Elige y registra la ubicación de datos mostrada durante el primer aprovisionamiento; no supongas que se puede cambiar después. Esperado: aparecen las experiencias de incidentes, alertas, Advanced Hunting y Action Center. |
+| Defender for Endpoint P2 | [Configuración avanzada de puntos de conexión](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures) | MDE P2 incluido en E5; para acciones, RBAC de Defender y ámbito de grupo de dispositivo apropiado. | Windows 11 cliente compatible en ediciones admitidas y soportadas. XDR-WS01 debe aparecer incorporado y con estado del sensor activo. |
 | Incorporación Windows 11 | [Incorporación](https://security.microsoft.com/securitysettings/endpoints/onboarding) > Windows cliente > **Script local (hasta 10 dispositivos)** | Security Administrator/acceso completo a MDE para descargar el paquete y administrador local de Windows para ejecutarlo. | Script local documentado para hasta 10 dispositivos. Esperado: dispositivo en inventario y telemetría reciente. |
-| Live Response | [Portal Defender](https://security.microsoft.com) > **Configuración > Puntos de conexión > Características avanzadas**; luego **Activos > Dispositivos > XDR-WS01** | MDE P2; permiso **Manage portal settings** para habilitar la función y RBAC de Live Response básico/avanzado para las operaciones concretas. | Windows 11 es compatible. Esperado: sesión conectada; comandos autorizados disponibles. La carga/ejecución de scripts requiere permisos avanzados y puede requerir permitir scripts sin firma. |
-| Advanced Hunting | [Portal Defender](https://security.microsoft.com) > **Investigación y respuesta > Búsqueda > Búsqueda avanzada** | RBAC de Defender: **Security operations > Security data > Security data basics (read)** para alertas; **Security operations > Raw data > Email & collaboration metadata (read)** para tablas de correo. El acceso a endpoint también depende de RBAC MDE. | Consulta datos que existan; retención nativa documentada de hasta 30 días. Esperado: las tablas y columnas aparecen en el panel **Esquema** y devuelven filas solo si hubo actividad y se ingirió. |
+| Live Response | [Características avanzadas](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures); [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices) > XDR-WS01 | MDE P2; permiso **Manage portal settings** para habilitar la función y RBAC de Live Response básico/avanzado para las operaciones concretas. | Windows 11 es compatible. Esperado: sesión conectada; comandos autorizados disponibles. La carga/ejecución de scripts requiere permisos avanzados y puede requerir permitir scripts sin firma. |
+| Advanced Hunting | [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting) | RBAC de Defender: **Security operations > Security data > Security data basics (read)** para alertas; **Security operations > Raw data > Email & collaboration metadata (read)** para tablas de correo. El acceso a endpoint también depende de RBAC MDE. | Consulta datos que existan; retención nativa documentada de hasta 30 días. Esperado: las tablas y columnas aparecen en el panel **Esquema** y devuelven filas solo si hubo actividad y se ingirió. |
 | Defender for Office 365 P2 / Threat Explorer | [Threat Explorer](https://security.microsoft.com/threatexplorerv3); políticas en [Anti-spam](https://security.microsoft.com/antispam) | MDO P2 incluido en E5 y asignado a cada buzón del caso. RBAC unificado: lectura de metadatos de correo; para purgar, **Email & collaboration advanced actions (manage)**. Los permisos de Exchange Online PowerShell se asignan por separado. | Threat Explorer es capacidad de Plan 2; Plan 1 ofrece Real-time detections. Esperado: mensajes de usuarios licenciados visibles según filtros/retención. La purga requiere permiso de acción y puede quedar pendiente en Action Center. |
-| Entra ID Protection | [Centro de Entra](https://entra.microsoft.com) > **Entra ID > Protección > Identity Protection** | Entra ID P2 incluido en E5. Global Reader es el rol menos privilegiado documentado para informes de riesgo; Conditional Access Administrator para crear/editar políticas; Security Administrator para confirmar compromiso vía API Graph. | Riesgo y detecciones se muestran si el servicio identifica o un administrador establece el estado. Esperado: los informes representan el estado real, sin asumir cinco detecciones automáticas. |
+| Entra ID Protection | [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers); [Detecciones de riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskDetections) | Entra ID P2 incluido en E5. Global Reader es el rol menos privilegiado documentado para informes de riesgo; Conditional Access Administrator para crear/editar políticas; Security Administrator para confirmar compromiso vía API Graph. | Riesgo y detecciones se muestran si el servicio identifica o un administrador establece el estado. Esperado: los informes representan el estado real, sin asumir cinco detecciones automáticas. |
 | Microsoft Graph PowerShell | [Instalación oficial](https://learn.microsoft.com/en-us/powershell/microsoftgraph/installation); PowerShell Gallery | PowerShell 7.x recomendado; consentimiento para los scopes delegados usados por el script. `IdentityRiskyUser.ReadWrite.All` y `User.ReadWrite.All` son permisos de alto impacto. | Windows PowerShell 5.1 también tiene soporte documentado con prerrequisitos. Esperado: `Get-MgContext` muestra el tenant, cuenta y scopes autorizados correctos. |
 | Exchange Online PowerShell | [Conexión oficial](https://learn.microsoft.com/en-us/powershell/exchange/connect-to-exchange-online-powershell); [EAC](https://admin.exchange.microsoft.com) | ExchangeOnlineManagement y autenticación moderna/MFA. Para reglas de flujo, rol **Transport Rules** o rol Exchange que lo contenga; permisos de políticas salientes y buzón según cmdlet. | Exchange Online PowerShell usa conexiones REST en versiones actuales y admite Windows PowerShell 5.1/PowerShell 7 según versión del módulo. Esperado: `Get-ConnectionInformation` muestra la conexión al tenant y los cmdlets disponibles según RBAC. |
 
@@ -143,8 +145,8 @@ Para administrar permisos unificados de Defender, el portal es [https://security
 ### 3.5 Aprovisionar Microsoft Defender XDR
 
 1. Confirma la licencia elegible y el rol Security Administrator de `analista.xdr`.
-2. Abre [https://security.microsoft.com](https://security.microsoft.com) e inicia sesión en el tenant que se preparará.
-3. En el menú, selecciona **Incidentes y alertas** o **Búsqueda**. Si Defender XDR no está aprovisionado, la visita de un usuario elegible inicia el aprovisionamiento; sigue la pantalla y registra la ubicación de datos indicada.
+2. Abre el [portal de Microsoft Defender](https://security.microsoft.com) e inicia sesión en el tenant que se preparará.
+3. Abre [Incidentes](https://security.microsoft.com/incidents) o [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting). Si Defender XDR no está aprovisionado, la visita de un usuario elegible inicia el aprovisionamiento; sigue la pantalla y registra la ubicación de datos indicada.
 4. Espera a que carguen las experiencias de incidentes, alertas, Advanced Hunting y Action Center. Si no aparecen, comprueba licencias, permisos, aprovisionamiento y disponibilidad regional antes de crear datos.
 5. No actives Microsoft Sentinel ni crees un workspace para este taller. Sentinel/ISOC es opcional y no es requisito para las cinco prácticas base.
 
@@ -210,11 +212,11 @@ Si el dispositivo no aparece:
 
 ### 5.1 Activar Live Response
 
-1. En [https://security.microsoft.com](https://security.microsoft.com), inicia sesión como administrador de seguridad.
-2. Abre **Configuración > Puntos de conexión > Características avanzadas**.
+1. Inicia sesión en el [portal de Microsoft Defender](https://security.microsoft.com) como administrador de seguridad.
+2. Abre [Características avanzadas de puntos de conexión](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures). Si la URL redirige al inicio, navega por **Sistema > Configuración > Puntos de conexión > Características avanzadas**.
 3. Activa **Live response** y selecciona **Guardar preferencias**.
 4. En RBAC unificado de Defender, concede únicamente a la cuenta/rol del ejercicio la capacidad de iniciar sesiones y los comandos necesarios. Separa comandos básicos de avanzados; no otorgues permisos de ejecución a la cuenta lectora.
-5. En XDR-WS01, abre su página desde **Activos > Dispositivos** y selecciona **Iniciar sesión de respuesta en vivo**. Confirma que la consola llega a estado conectado y ejecuta `help`, `processes` y `scheduledtasks`.
+5. Abre el [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices), selecciona XDR-WS01 y elige **Iniciar sesión de respuesta en vivo**. Confirma que la consola llega a estado conectado y ejecuta `help`, `processes` y `scheduledtasks`.
 6. Cierra la sesión con **Desconectar sesión**. La sesión debe quedar registrada y el equipo debe continuar incorporado.
 
 ### 5.2 Scripts de Live Response
@@ -222,7 +224,7 @@ Si el dispositivo no aparece:
 El script `Get-XdrLabTriage.ps1` consulta artefactos y, en modo `Eliminar`, quita una tarea llamada `XdrLabUpdater`. Antes de cargarlo:
 
 1. Abre el archivo del repositorio y revisa que coincida con la versión aprobada por el instructor.
-2. Habilita **Live response unsigned script execution** solo si el script aprobado no está firmado y la política del curso lo exige. La opción se encuentra en **Configuración > Puntos de conexión > Características avanzadas**. Guardar.
+2. Habilita **Live response unsigned script execution** solo si el script aprobado no está firmado y la política del curso lo exige. Abre [Características avanzadas de puntos de conexión](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures), activa la opción y selecciona **Guardar preferencias**.
 3. Limita la capacidad de ejecutar scripts a los operadores autorizados. En la sesión, carga el archivo a la biblioteca, verifica con `library` que aparece y ejecútalo primero con `-Modo Revisar`.
 4. Comprueba el resultado antes de ejecutar `-Modo Eliminar`. La eliminación de la tarea es intencional; conserva los archivos de evidencia hasta que se descargue el paquete.
 5. Desactiva **Live response unsigned script execution** al acabar la práctica. Si falla la firma, no habilites la ejecución global de scripts de Windows ni utilices `ExecutionPolicy Bypass` en toda la máquina.
@@ -233,7 +235,7 @@ La ejecución de scripts sin firmar aumenta la exposición; la característica d
 
 Para bloquear indicadores personalizados se necesita habilitar **Custom network indicators**, tener Microsoft Defender Antivirus activo, protección basada en la nube y **Network Protection** en modo bloqueo.
 
-1. En Defender, abre **Configuración > Puntos de conexión > Características avanzadas**, activa **Custom network indicators** y guarda.
+1. Abre [Características avanzadas de puntos de conexión](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures), activa **Custom network indicators** y selecciona **Guardar preferencias**.
 2. En XDR-WS01, abre PowerShell como administrador y consulta:
 
    ```powershell
@@ -247,7 +249,7 @@ Para bloquear indicadores personalizados se necesita habilitar **Custom network 
    ```
 
 4. Verifica de nuevo con `Get-MpPreference`. No desactives la protección antivirus para que pase un indicador.
-5. Para crear el indicador, abre **Configuración > Puntos de conexión > Indicadores > Direcciones IP o URL/Dominios > Agregar elemento**. En **Indicador**, introduce el dominio de laboratorio exacto y una expiración corta; en **Acción**, selecciona **Bloquear**; en **Ámbito**, el grupo de dispositivos del laboratorio (o todos los dispositivos solo si el tenant está dedicado al curso). Escribe `XDR-LAB campaña nómina` en la descripción, revisa **Resumen** y selecciona **Guardar**.
+5. Para crear el indicador, abre [Indicadores de puntos de conexión](https://security.microsoft.com/securitysettings/endpoints/indicators). Selecciona **Agregar elemento > Direcciones IP o URL/Dominios**. En **Indicador**, introduce el dominio de laboratorio exacto y una expiración corta; en **Acción**, selecciona **Bloquear**; en **Ámbito**, `XDR-Lab-Dispositivos` (o todos los dispositivos solo si el tenant está dedicado al curso). Escribe `XDR-LAB campaña nómina` en la descripción, revisa **Resumen** y selecciona **Guardar**.
 6. Comprueba la entrada en la lista de indicadores. La aplicación puede tardar; Microsoft indica que normalmente ocurre en menos de dos horas, aunque puede tardar hasta 48 horas. Prueba solo el dominio controlado por el instructor.
 
 Con navegadores distintos de Edge, el bloqueo de dominios puede depender de Network Protection y de condiciones de QUIC/Encrypted Client Hello. Para la práctica, usa Edge o confirma esos prerrequisitos; no interpretes una conexión TCP registrada como prueba de que el contenido web se permitió.
@@ -256,8 +258,8 @@ Con navegadores distintos de Edge, el bloqueo de dominios puede depender de Netw
 
 ### 6.1 Confirmar buzones y acceso
 
-1. Abre [https://admin.exchange.microsoft.com](https://admin.exchange.microsoft.com) con `analista.xdr` cuando tenga el rol de Exchange necesario.
-2. En **Destinatarios > Buzones**, busca a los cinco usuarios. Confirma que cada uno tiene buzón activo.
+1. Abre [Buzones de Exchange](https://admin.exchange.microsoft.com/#/mailboxes) con `analista.xdr` cuando tenga el rol de Exchange necesario.
+2. Busca a los cinco usuarios y confirma que cada uno tiene un buzón activo.
 3. En el tenant externo del instructor, prepara solo la cuenta remitente de laboratorio, por ejemplo `nomina@[TENANT-EXT].onmicrosoft.com`. No envíes el correo a destinatarios fuera de la lista de usuarios del caso.
 4. Instala/actualiza Exchange Online PowerShell según Microsoft Learn y conecta con autenticación moderna:
 
@@ -374,7 +376,7 @@ El reenvío externo solo se utiliza en el tenant aislado, con destino propiedad 
 
    Resultado esperado: `AutoForwardingMode` es `Off`, la regla está habilitada y apunta a las cuatro cuentas indicadas, y la regla de Carla ya no aparece.
 
-7. Envía un mensaje de prueba sin datos a Carla. Usa el seguimiento de mensajes de Exchange para verificar si hubo reenvío o bloqueo. `Get-MessageTraceV2` permite consultar hasta 10 días por consulta; especifica un intervalo corto y revisa UTC. La existencia de `ForwardTo` no demuestra que se entregó un mensaje externo.
+7. Envía un mensaje de prueba sin datos a Carla. Abre [Seguimiento de mensajes de Exchange](https://admin.exchange.microsoft.com/#/messagetrace) para verificar si hubo reenvío o bloqueo. `Get-MessageTraceV2` permite consultar hasta 10 días por consulta; especifica un intervalo corto y revisa UTC. La existencia de `ForwardTo` no demuestra que se entregó un mensaje externo.
 8. Desconecta Exchange con:
 
    ```powershell
@@ -405,7 +407,7 @@ Connect-MgGraph -Scopes `
 
 1. Inicia sesión solo con la cuenta designada del tenant de laboratorio.
 2. Lee el diálogo de permisos antes de aceptar. `User.ReadWrite.All` y `IdentityRiskyUser.ReadWrite.All` permiten cambios amplios; limita el consentimiento y uso al tenant de práctica.
-3. Si se requiere consentimiento administrativo, solicita que lo conceda una persona con rol autorizado después de revisar los permisos solicitados. Para consentimiento delegado de Microsoft Graph PowerShell, la documentación contempla el panel **Entra ID > Aplicaciones empresariales > Todas las aplicaciones > Microsoft Graph PowerShell > Permisos > Conceder consentimiento de administrador**, siempre que la aplicación esté provisionada. No uses Global Administrator salvo que el rol de consentimiento requerido lo exija y el responsable lo autorice.
+3. Si se requiere consentimiento administrativo, solicita que lo conceda una persona con rol autorizado después de revisar los permisos solicitados. Para consentimiento delegado de Microsoft Graph PowerShell, abre [Aplicaciones empresariales](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ManagedAppMenuBlade/~/AllApps), busca **Microsoft Graph PowerShell** y ve a **Permisos > Conceder consentimiento de administrador**, siempre que la aplicación esté provisionada. No uses Global Administrator salvo que el rol de consentimiento requerido lo exija y el responsable lo autorice.
 4. Comprueba el contexto:
 
    ```powershell
@@ -420,9 +422,9 @@ Microsoft documenta la simulación de **IP anónima** usando Tor Browser y una c
 
 1. Antes de iniciar la política de riesgo de la Práctica 2, selecciona una o más cuentas de laboratorio designadas para la simulación y abre Tor Browser.
 2. Ve a [https://myapps.microsoft.com](https://myapps.microsoft.com), inicia sesión solo con las credenciales de laboratorio y cierra la sesión.
-3. En [https://entra.microsoft.com](https://entra.microsoft.com), abre **Entra ID > Protección > Identity Protection > Detecciones de riesgo** y **Usuarios en riesgo**. Filtra por las cuentas del caso y registra tipo, estado, hora y nivel que realmente aparezcan.
+3. Abre [Detecciones de riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskDetections) y [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers). Filtra por las cuentas del caso y registra tipo, estado, hora y nivel que realmente aparezcan.
 4. Espera el intervalo indicado por Microsoft y actualiza la vista. Si no aparece una detección, regístrala como no generada; no inventes una.
-5. Para una prueba controlada de política de usuario, el instructor puede confirmar una cuenta de prueba como comprometida: en Entra abre **Entra ID > Protección > Identity Protection > Usuarios en riesgo**, selecciona la cuenta de laboratorio y elige **Confirmar usuario comprometido**. Alternativamente, con permiso Graph `IdentityRiskyUser.ReadWrite.All` y rol Security Administrator, confirma un único ID de usuario mediante el endpoint documentado:
+5. Para una prueba controlada de política de usuario, el instructor puede confirmar una cuenta de prueba como comprometida: abre [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers), selecciona la cuenta de laboratorio y elige **Confirmar usuario comprometido**. Alternativamente, con permiso Graph `IdentityRiskyUser.ReadWrite.All` y rol Security Administrator, confirma un único ID de usuario mediante el endpoint documentado:
 
    ```powershell
    $userId = "<Object ID de una cuenta de prueba>"
@@ -467,7 +469,7 @@ Realiza la preparación al menos un día antes del curso para permitir aprovisio
 4. Confirma el dominio/URL y que la página no tenga redirecciones a terceros. Si se usa Advanced Delivery, confirma primero los valores de dominio/IP de envío y sus efectos descritos en 6.2.
 5. Envía un mensaje de prueba a una cuenta del tenant. En Threat Explorer y seguimiento de mensajes confirma la ubicación real, remitente, asunto y autenticación. Solo entonces envía los cinco mensajes.
 6. En `XDR-WS01`, abre [https://outlook.office.com](https://outlook.office.com) con la cuenta de laboratorio `ana.mora`, localiza el mensaje y selecciona el enlace si su estado lo permite. Registra hora y cuenta; no asumas que se generó evento de clic.
-7. En Defender, abre **Correo y colaboración > Explorador** (Threat Explorer), selecciona un intervalo que cubra el envío y filtra por asunto/dominio. Compara los mensajes con Advanced Hunting (`EmailEvents`, `EmailUrlInfo`, `UrlClickEvents`) si las tablas están disponibles. Si no hay fila, registra el hecho y revisa licencia, permisos, tiempo y filtro.
+7. Abre [Threat Explorer](https://security.microsoft.com/threatexplorerv3), selecciona un intervalo que cubra el envío y filtra por asunto/dominio. Compara los mensajes con [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting) (`EmailEvents`, `EmailUrlInfo`, `UrlClickEvents`) si las tablas están disponibles. Si no hay fila, registra el hecho y revisa licencia, permisos, tiempo y filtro.
 
 ### 8.2 Artefacto local seguro para Live Response
 
@@ -521,26 +523,26 @@ EICAR es un archivo de prueba para antivirus, no malware real. Realiza la prueba
 1. Abre el sitio oficial [https://www.eicar.org/download-anti-malware-testfile/](https://www.eicar.org/download-anti-malware-testfile/).
 2. Descarga el archivo de prueba estándar. No desactives Defender Antivirus, SmartScreen, protección en la nube ni cuarentena para completar la descarga.
 3. Revisa **Seguridad de Windows > Protección contra virus y amenazas > Historial de protección** y registra el nombre de detección, acción y hora.
-4. En Defender, revisa la página del dispositivo, Device Timeline y **Centro de actividades > Historial**. Si aparece una alerta, anótala con el identificador real. Si no aparece, conserva como evidencia el resultado local de Defender Antivirus y el estado del sensor; no afirmes que la alerta XDR se generó.
+4. En [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices), revisa la página del dispositivo y Device Timeline; consulta el [Centro de actividades](https://security.microsoft.com/action-center) y abre **Historial**. Si aparece una alerta, anótala con el identificador real. Si no aparece, conserva como evidencia el resultado local de Defender Antivirus y el estado del sensor; no afirmes que la alerta XDR se generó.
 5. No restaure el archivo de cuarentena ni lo envíe a otro equipo.
 
 ## 9. Preparar incidente y comprobar evidencias
 
 ### 9.1 Identidades y grupos de riesgo
 
-1. En Entra ID Protection, revisa **Usuarios en riesgo**, **Inicios de sesión riesgosos** y **Detecciones de riesgo**.
+1. Revisa [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers), [Inicios de sesión riesgosos](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskySignIns) y [Detecciones de riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskDetections).
 2. Anota por separado la señal, riesgo, estado y evidencia por usuario. El envío del correo o la pertenencia al grupo no crea una detección de identidad.
 3. Asegúrate de que `elena.vega` está fuera de `GRP-XDR-Lote-Riesgo`. No ejecutes para ella el script de remediación por lote.
 4. Antes del curso, no crees las políticas: son una actividad práctica. Confirma que `analista.xdr` tiene Conditional Access Administrator y que el grupo y las cuentas de emergencia están listos.
-5. Durante la Práctica 2, crea la política de usuario en [https://entra.microsoft.com](https://entra.microsoft.com) > **Entra ID > Acceso condicional > Directivas > Nueva directiva**. En **Asignaciones > Usuarios o identidades de carga de trabajo > Incluir**, selecciona **Usuarios y grupos** y únicamente `GRP-XDR-Lote-Riesgo`; en **Excluir**, selecciona las cuentas de emergencia. En **Recursos de destino > Incluir**, selecciona **Todos los recursos**. En **Condiciones > Riesgo de usuario**, configura **Alto**. En **Controles de acceso > Conceder**, selecciona **Conceder acceso > Requerir corrección del riesgo** (Require risk remediation). Conserva **Solo informe** y selecciona **Crear**. Microsoft indica que este control aplica automáticamente **Requerir intensidad de autenticación** y **Frecuencia de inicio de sesión: Cada vez**; no agregues controles incompatibles por suposición.
+5. Durante la Práctica 2, crea la política de usuario desde [Directivas de acceso condicional](https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies) > **Nueva directiva**. En **Asignaciones > Usuarios o identidades de carga de trabajo > Incluir**, selecciona **Usuarios y grupos** y únicamente `GRP-XDR-Lote-Riesgo`; en **Excluir**, selecciona las cuentas de emergencia. En **Recursos de destino > Incluir**, selecciona **Todos los recursos**. En **Condiciones > Riesgo de usuario**, configura **Alto**. En **Controles de acceso > Conceder**, selecciona **Conceder acceso > Requerir corrección del riesgo** (Require risk remediation). Conserva **Solo informe** y selecciona **Crear**. Microsoft indica que este control aplica automáticamente **Requerir intensidad de autenticación** y **Frecuencia de inicio de sesión: Cada vez**; no agregues controles incompatibles por suposición.
 6. Crea una segunda política separada con las mismas asignaciones y exclusiones: en **Condiciones > Riesgo de inicio de sesión**, selecciona **Medio** y **Alto**; en **Controles de acceso > Conceder**, selecciona **Conceder acceso > Requerir intensidad de autenticación > Autenticación multifactor**; en **Sesión**, selecciona **Frecuencia de inicio de sesión > Cada vez**. Deja **Solo informe** y crea.
-7. En **Acceso condicional > What If**, evalúa Ana con riesgo alto; luego Elena y las cuentas de emergencia. En **Registros de inicio de sesión > Solo informe**, revisa resultados del tráfico real. Antes de activar la política de usuario, confirma que los usuarios de prueba tienen métodos MFA configurados y que las pruebas no afectan a personas fuera del laboratorio.
+7. Abre [Directivas de acceso condicional](https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies) y selecciona **What If**; evalúa Ana con riesgo alto, luego Elena y las cuentas de emergencia. En [Registros de inicio de sesión](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/SignIns) > **Solo informe**, revisa resultados del tráfico real. Antes de activar la política de usuario, confirma que los usuarios de prueba tienen métodos MFA configurados y que las pruebas no afectan a personas fuera del laboratorio.
 
 > **Nota de coherencia:** la guía de la Práctica 2 del repositorio describe los controles de usuario como MFA más cambio de contraseña y “requerir todos”. La documentación Microsoft vigente consultada recomienda **Requerir corrección del riesgo** para usuario de alto riesgo; ese control aplica los controles asociados automáticamente. Sigue la opción vigente que muestre el tenant y registra esta diferencia; no habilites una política con un efecto distinto al esperado.
 
 ### 9.2 Alertas e incidente XDR
 
-1. En Defender, abre **Incidentes y alertas > Incidentes** y busca señales relacionadas con los usuarios, el asunto de campaña o XDR-WS01.
+1. Abre [Incidentes de Microsoft Defender](https://security.microsoft.com/incidents) y busca señales relacionadas con los usuarios, el asunto de campaña o XDR-WS01.
 2. Inspecciona las alertas y evidencias. No atribuyas a la campaña un evento que solo es el artefacto de prueba o EICAR.
 3. Si existen alertas pertinentes, usa las acciones de administración disponibles para agruparlas en un incidente y añade `XDR-LAB · Caso Altavista` y la etiqueta `XDR-LAB` según los permisos y controles del portal. Comprueba qué alertas quedaron asociadas.
 4. Si no hay alertas o el portal no permite crear/agrupar el incidente esperado, registra `incidente no generado/no disponible` y conserva consultas, seguimiento de mensajes y datos locales como evidencias separadas. No fabriques una alerta o correlación.
@@ -549,7 +551,7 @@ EICAR es un archivo de prueba para antivirus, no malware real. Realiza la prueba
 
 ### 9.3 Advanced Hunting
 
-1. En [https://security.microsoft.com](https://security.microsoft.com), abre **Investigación y respuesta > Búsqueda > Búsqueda avanzada**.
+1. Abre [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting).
 2. Comprueba que la cuenta tiene permisos de lectura para las tablas que consultará. Los datos de correo, alertas, identidad y endpoint pueden requerir permisos RBAC específicos.
 3. Selecciona un intervalo que incluya la preparación; Advanced Hunting usa UTC en consultas. La retención nativa documentada es de hasta 30 días.
 4. Ejecuta las consultas incluidas en cada práctica. Si una tabla o columna no está en el esquema, abre el panel **Esquema**, identifica el nombre disponible y registra la diferencia; no sustituyas tablas sin comprobar que el esquema representa los mismos datos.
@@ -571,18 +573,18 @@ Para ejecutar las instrucciones de comparación de XDR-WS02 sin modificar las pr
 
 | Síntoma | Comprobación y acción |
 |---|---|
-| Una licencia no aparece o un portal no ofrece la función | Revisa **admin.microsoft.com > Facturación > Licencias** y **Usuarios activos > Licencias y aplicaciones**; confirma que el servicio está habilitado para el usuario y la región. |
-| XDR-WS01 no aparece | Confirma paquete del tenant correcto, Windows compatible, privilegios locales, salida de red y eventos `WDATPOnboarding`; usa el artículo oficial de solución de problemas. |
-| El sensor aparece inactivo | Enciende la VM, revisa `Get-Service Sense`, conectividad y última actividad. No tomes EICAR como sustituto de la validación del sensor. |
-| Live Response no conecta | Comprueba estado activo del dispositivo, opción **Live response**, permisos RBAC de respuesta y conectividad. |
+| Una licencia no aparece o un portal no ofrece la función | Revisa [Licencias](https://admin.microsoft.com/Adminportal/Home#/licenses) y [Usuarios activos](https://admin.microsoft.com/Adminportal/Home#/users) > **Licencias y aplicaciones**; confirma que el servicio está habilitado para el usuario y la región. |
+| XDR-WS01 no aparece | Confirma paquete del tenant correcto, Windows compatible, privilegios locales, salida de red y eventos `WDATPOnboarding`; vuelve a [Incorporación](https://security.microsoft.com/securitysettings/endpoints/onboarding) y consulta [Solución de problemas de incorporación](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-onboarding). |
+| El sensor aparece inactivo | Enciende la VM, revisa `Get-Service Sense`, conectividad y estado en el [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices). No tomes EICAR como sustituto de la validación del sensor. |
+| Live Response no conecta | Comprueba estado activo en el [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices), la opción en [Características avanzadas](https://security.microsoft.com/securitysettings/endpoints/advancedfeatures), permisos RBAC de respuesta y conectividad. |
 | `run` rechaza el script | Revisa firma/estado de **Live response unsigned script execution**, biblioteca, permisos avanzados y nombre de archivo. Activa la opción solo para el ejercicio autorizado y desactívala después. |
-| Advanced Hunting devuelve cero filas | Amplía el intervalo sin exceder la retención, comprueba UTC, filtros y permiso de tabla, y confirma que el usuario realizó la actividad. Cero filas no prueba que otro endpoint no se conectó. |
+| Advanced Hunting devuelve cero filas | En [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting), amplía el intervalo sin exceder la retención, comprueba UTC, filtros y permiso de tabla, y confirma que el usuario realizó la actividad. Cero filas no prueba que otro endpoint no se conectó. |
 | Tabla o columna KQL no existe | Revisa el esquema actual en el portal. Documenta el nombre y disponibilidad reales; no asumas que `EntraIdSignInEvents` y `AADSignInEventsBeta` son intercambiables sin comprobarlo. |
-| No aparece riesgo por Tor | Revisa que la cuenta y la licencia sean elegibles, espera el intervalo publicado por Microsoft y registra que no hubo detección. La confirmación manual es distinta de una detección automática. |
-| Graph solicita consentimiento o falla por permisos | Confirma `Get-MgContext`, tenant y scopes; no aceptes permisos que excedan la actividad. Escala el consentimiento al administrador autorizado y revisa el resultado por usuario. |
-| Exchange PowerShell deniega un cmdlet | Revisa rol Exchange/RBAC requerido y `Get-ConnectionInformation`; para el seguimiento de mensajes, usa el portal de Exchange como alternativa si el cmdlet de la versión instalada no existe. |
-| La campaña llega a correo no deseado/cuarentena | Registra la ubicación real y revisa autenticación/Threat Explorer. No añadas un bypass amplio ni desactives protección para forzar entrega. |
-| No se observa reenvío de Carla | Comprueba `Get-InboxRule`, `AutoForwardingMode`, alcance de la regla saliente y seguimiento de mensajes. La existencia de la regla no demuestra que se envió externamente. |
+| No aparece riesgo por Tor | Revisa [Detecciones de riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskDetections) y [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers), la elegibilidad de la cuenta y su licencia; espera el intervalo publicado por Microsoft y registra que no hubo detección. La confirmación manual es distinta de una detección automática. |
+| Graph solicita consentimiento o falla por permisos | Confirma `Get-MgContext`, tenant y scopes; no aceptes permisos que excedan la actividad. Revisa la aplicación en [Aplicaciones empresariales](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ManagedAppMenuBlade/~/AllApps) y escala el consentimiento al administrador autorizado. |
+| Exchange PowerShell deniega un cmdlet | Revisa rol Exchange/RBAC requerido y `Get-ConnectionInformation`; abre [Seguimiento de mensajes](https://admin.exchange.microsoft.com/#/messagetrace) como alternativa para verificar entregas si el cmdlet de la versión instalada no existe. |
+| La campaña llega a correo no deseado/cuarentena | Registra la ubicación real y revisa [Threat Explorer](https://security.microsoft.com/threatexplorerv3) y autenticación. No añadas un bypass amplio ni desactives protección para forzar entrega. |
+| No se observa reenvío de Carla | Comprueba `Get-InboxRule`, `AutoForwardingMode`, alcance de la regla saliente y [Seguimiento de mensajes](https://admin.exchange.microsoft.com/#/messagetrace). La existencia de `ForwardTo` no demuestra que se envió externamente. |
 | El indicador todavía no bloquea | Comprueba característica avanzada, modo bloqueo de Network Protection, versión de Defender y el ámbito del dispositivo; permite la propagación documentada, hasta 48 horas. |
 | No aparece incidente multidominio | Comprueba primero si hay alertas reales en cada servicio y permisos. Registra la falta de correlación; no agrupes señales inexistentes. |
 
