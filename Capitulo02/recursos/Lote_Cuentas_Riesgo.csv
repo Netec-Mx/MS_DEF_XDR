@@ -1,5 +1,5 @@
-Usuario,Decision,Motivo
-ana.mora,BloquearYRestablecer,"Riesgo alto confirmado; recibió la campaña, hizo clic y usa XDR-WS01"
-bruno.diaz,RevocarSesiones,"Inicio de sesión desde IP anónima; usa XDR-WS02"
-carla.rios,RevocarSesiones,"Regla de reenvío externo en su buzón (se elimina en la Práctica 3)"
-diego.luna,DescartarRiesgo,"Inicio de sesión de riesgo explicado por una prueba autorizada de TI (falso positivo)"
+Usuario,Decision,EvidenciaConfirmada,AprobacionInstructor,Motivo
+ana.mora,Pendiente,NO,NO,"Completar solo si se confirma una señal y se aprueba una acción para esta cuenta"
+bruno.diaz,Pendiente,NO,NO,"Completar solo si se confirma una señal y se aprueba una acción para esta cuenta"
+carla.rios,Pendiente,NO,NO,"Completar solo si se confirma una señal y se aprueba una acción para esta cuenta"
+diego.luna,Pendiente,NO,NO,"Completar solo si se confirma una señal y se aprueba una acción para esta cuenta"

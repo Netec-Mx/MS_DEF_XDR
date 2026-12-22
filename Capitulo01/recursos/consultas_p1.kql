@@ -1,20 +1,43 @@
-// Práctica 1 · Entidades del caso por servicio de origen (últimos 7 días)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+// Práctica 1 · Entidades del caso por servicio de origen (últimos 14 días)
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Alias = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
 let Equipos = dynamic(["xdr-ws01", "xdr-ws02"]);
+let UrlCampana = "[URL-CAMPAÑA]";
 AlertEvidence
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios) or AccountName has_any (Usuarios)
-    or DeviceName has_any (Equipos) or EntityType in ("MailMessage", "Mailbox", "Url")
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
+    or AccountName in~ (Alias)
+    or tolower(tostring(split(DeviceName, ".")[0])) in (Equipos)
+    or (EntityType == "MailMessage" and EmailSubject contains "Actualización de nómina")
+    or (EntityType == "Url" and RemoteUrl =~ UrlCampana)
 | summarize Alertas = dcount(AlertId), Titulos = make_set(Title, 10),
             Entidades = make_set(coalesce(AccountUpn, DeviceName, EmailSubject, RemoteUrl, FileName), 15)
     by ServiceSource, EntityType
 | order by ServiceSource asc, Alertas desc
 
 // Práctica 1 · Línea de tiempo resumida de alertas por servicio
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Alias = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
 let Equipos = dynamic(["xdr-ws01", "xdr-ws02"]);
+let UrlCampana = "[URL-CAMPAÑA]";
 AlertEvidence
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios) or DeviceName has_any (Equipos) or EntityType == "MailMessage"
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
+    or AccountName in~ (Alias)
+    or tolower(tostring(split(DeviceName, ".")[0])) in (Equipos)
+    or (EntityType == "MailMessage" and EmailSubject contains "Actualización de nómina")
+    or (EntityType == "Url" and RemoteUrl =~ UrlCampana)
 | summarize PrimeraEvidencia = min(Timestamp), UltimaEvidencia = max(Timestamp) by AlertId, Title, ServiceSource
 | order by PrimeraEvidencia asc

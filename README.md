@@ -8,7 +8,7 @@
 
 Te damos la bienvenida a la **plataforma de laboratorios** del curso **Taller avanzado de investigación, protección y respuesta a amenazas con Microsoft Defender XDR**. Aquí podrás explorar diferentes tecnologías a través de prácticas guiadas. ¡Desarrolla tus habilidades y lleva tus conocimientos al siguiente nivel!
 
-Las cinco prácticas trabajan sobre un único caso empresarial progresivo, **XDR-LAB · Caso Altavista**: una campaña de correo dirigida a la empresa ficticia Altavista Servicios Financieros que deriva en cuentas en riesgo y actividad sospechosa en dos equipos. Cada práctica reutiliza las evidencias y decisiones de la anterior, por lo que deben realizarse en orden. Todas las acciones se ejecutan en un tenant de pruebas, sin afectar ambientes productivos. Antes de comenzar, revisa la [Guía de configuración del entorno](SETUP_GUIDE.md).
+Las cinco prácticas trabajan sobre un único caso empresarial progresivo, **XDR-LAB · Caso Altavista**: una campaña de correo dirigida a la empresa ficticia Altavista Servicios Financieros. Las señales de riesgo, los clics, las alertas y las correlaciones no están garantizados; XDR-WS02 es opcional. Cada práctica reutiliza las evidencias reales y las decisiones de la anterior, por lo que deben realizarse en orden. Todas las acciones se ejecutan en un tenant de pruebas, sin afectar ambientes productivos. Antes de comenzar, revisa la [Guía de configuración del entorno](SETUP_GUIDE.md).
 
 ## Lista de laboratorios
 
@@ -18,7 +18,7 @@ Cada uno de estos laboratorios está diseñado para ofrecerte una experiencia pr
 
   - **Módulo 1**: Novedades e integraciones de Microsoft Defender XDR.
 
-  - **Descripción**: Analizar el incidente multidominio en el portal de Microsoft Defender, correlacionar evidencias de identidades, correo y dispositivos con Advanced Hunting, establecer su prioridad, definir las acciones iniciales y documentar la disponibilidad real de Cases, Automations y la integración SIEM/XDR.
+  - **Descripción**: Analizar las señales disponibles en el portal de Microsoft Defender, correlacionar evidencias reales de identidad, correo y dispositivo con Advanced Hunting y documentar la disponibilidad real de integraciones.
 
   - ⏱️ **Duración estimada**: 36 min.
 
@@ -34,7 +34,7 @@ Cada uno de estos laboratorios está diseñado para ofrecerte una experiencia pr
 
   - **Módulo 3**: Protección avanzada e investigación de amenazas en correo.
 
-  - **Descripción**: Investigar la campaña con Threat Explorer y KQL, retirar las excepciones que omiten el filtrado, comprobar SPF, DKIM y DMARC, la protección por perfil y el reenvío automático externo, y purgar de forma verificable los mensajes de la campaña.
+  - **Descripción**: Investigar la campaña con Threat Explorer y KQL, revisar y retirar solo las excepciones que realmente existan, comprobar SPF, DKIM y DMARC y el reenvío externo, y purgar de forma verificable los mensajes confirmados.
 
   - ⏱️ **Duración estimada**: 84 min.
 
@@ -42,7 +42,7 @@ Cada uno de estos laboratorios está diseñado para ofrecerte una experiencia pr
 
   - **Módulo 4**: Investigación avanzada y respuesta en dispositivos.
 
-  - **Descripción**: Correlacionar KQL y Device Timeline, usar Live Response con comandos y un script de biblioteca, recopilar el paquete de investigación, aislar el equipo, clasificar alertas y revisar Action Center y el análisis completo bajo demanda.
+  - **Descripción**: Correlacionar KQL y Device Timeline, usar Live Response con comandos y un script de biblioteca, recopilar el paquete de investigación, contener el equipo con aprobación y clasificar alertas en XDR-WS01; incluir XDR-WS02 solo si existe en el laboratorio.
 
   - ⏱️ **Duración estimada**: 72 min.
 

@@ -1,231 +1,206 @@
 # Práctica 1. Análisis inicial de señales e integraciones del caso empresarial
 
-**Módulo 1. Novedades e integraciones de Microsoft Defender XDR**
+## Objetivo
 
-## Objetivo de la práctica:
+Relacionar las señales disponibles con Microsoft Defender XDR y determinar la prioridad del incidente `XDR-LAB · Caso Altavista`. Correlacionar identidades, correo y dispositivos mediante el portal y Advanced Hunting. Registrar qué integraciones están disponibles en el tenant.
 
-Al finalizar la práctica, serás capaz de:
+## Duración estimada
 
-- Relacionar las señales del caso con el servicio de Defender que las aporta (Endpoint, Office 365, Identity, Entra ID Protection).
-- Correlacionar entidades del incidente mediante Advanced Hunting sin repetir fundamentos de KQL.
-- Establecer la prioridad del incidente y definir las acciones iniciales de investigación y respuesta.
-- Documentar qué capacidades nuevas e integraciones están disponibles, en vista previa o pendientes en el tenant.
+36 minutos.
 
-**Objetivo del temario:** Correlacionar las evidencias del incidente multidominio, establecer su prioridad y definir las acciones iniciales de investigación y respuesta utilizando las capacidades operativas del portal de Microsoft Defender.
+## Requisitos previos
 
-**Descripción:** Altavista Servicios Financieros (empresa ficticia) recibió una campaña de correo con el asunto *Actualización de nómina – acción requerida*. Poco después, Identity Protection marcó varias cuentas como en riesgo y Defender for Endpoint generó alertas en dos equipos. El instructor agrupó las alertas en el incidente `XDR-LAB · Caso Altavista`. En esta práctica analizarás el incidente en el portal de Microsoft Defender, correlacionarás las evidencias de identidades, correo y dispositivos con Advanced Hunting, establecerás su prioridad y dejarás documentadas las acciones iniciales en la bitácora que usarás en todo el taller. También comprobarás qué novedades e integraciones (Cases, Automations, Microsoft Sentinel/ISOC) están realmente disponibles en tu tenant.
+- Un tenant aislado de Microsoft 365 E5 preparado con la [Guía de preparación del laboratorio](../SETUP_GUIDE.md).
+- Cuenta `analista.xdr@[TENANT].onmicrosoft.com` con Security Administrator y, según la actividad, roles de lectura o respuesta.
+- Las cinco cuentas del caso y los usuarios administrativos creados por el instructor.
+- Incidente, alertas o telemetría preparados por el instructor mediante el setup.
+- Acceso al [portal de Microsoft Defender](https://security.microsoft.com).
 
-## Objetivo Visual
+> Las señales no están garantizadas. Microsoft 365, Defender XDR y Entra ID pueden tardar en generar datos. Si falta una alerta, una tabla o un dispositivo, registra la limitación y continúa.
 
-Actividades de la práctica y su duración:
+## Escenario
 
-```mermaid
-flowchart LR
-    I(["Inicio"])
-    I --> T1["Tarea 1<br/>Preparar la bitácora y revisar el panel de inicio<br/>⏱️ 7 min"]
-    T1 --> T2["Tarea 2<br/>Correlacionar el incidente y sus entidades<br/>⏱️ 11 min"]
-    T2 --> T3["Tarea 3<br/>Establecer la prioridad y las acciones iniciales<br/>⏱️ 10 min"]
-    T3 --> T4["Tarea 4<br/>Documentar novedades, servicios e integraciones<br/>⏱️ 8 min"]
-    T4 --> F(["Incidente priorizado y matriz de capacidades documentada"])
-    classDef t fill:#e8f0fe,stroke:#1f4e79,color:#1f2a44
-    classDef f fill:#fff4ce,stroke:#b08900,color:#1f2a44
-    class T1,T2,T3,T4 t
-    class F f
-```
+Altavista Servicios Financieros recibió una campaña de correo y puede haber actividades de riesgo e alertas en sus identidades y dispositivos. Debes determinar qué señales existen realmente y cómo se relacionan.
 
-Origen de las señales del caso que se analiza en esta práctica:
+No debes suponer que existe un incidente multidominio completo. Trata cada superficie como una evidencia independiente hasta comprobarla.
 
-```mermaid
-flowchart LR
-    C["Campaña de correo<br/>Actualización de nómina"] --> MDO["Defender for Office 365"]
-    R["Cuentas en riesgo<br/>ana, bruno, carla, diego"] --> IDP["Entra ID Protection<br/>y Defender for Identity"]
-    D["Equipos XDR-WS01<br/>y XDR-WS02"] --> MDE["Defender for Endpoint"]
-    MDO --> X(("Incidente<br/>XDR-LAB · Caso Altavista"))
-    IDP --> X
-    MDE --> X
-    X --> AH["Advanced Hunting<br/>correlación"]
-    X --> CA["Cases y Automations<br/>si están habilitados"]
-    X --> B["Bitácora del caso<br/>prioridad y acciones iniciales"]
-    style X fill:#fff4ce,stroke:#b08900
-    style B fill:#e8f0fe,stroke:#1f4e79
-```
+## Actividades
 
-## Duración aproximada:
+### Actividad 1. Preparar la bitácora
 
-- 36 minutos.
+#### Paso a paso
 
-## Tabla de ayuda:
+1. Abre [Bitacora_Caso_XDR.md](recursos/Bitacora_Caso_XDR.md) y guarda una copia local para trabajar.
+2. Completa el participante, el tenant de pruebas y la fecha.
+3. Abre [Incidentes de Microsoft Defender](https://security.microsoft.com/incidents) e inicia sesión con `analista.xdr@[TENANT].onmicrosoft.com`.
+4. Confirma que estás en el tenant correcto.
+5. Registra en la bitácora si el incidente `XDR-LAB · Caso Altavista` aparece, está pendiente o no existe.
 
-Utiliza esta información durante el laboratorio.
+**Verificación:** la bitácora incluye los datos generales y el estado real del incidente.
 
-| Elemento | Valor |
-|---|---|
-| Portal de Microsoft Defender | [https://security.microsoft.com](https://security.microsoft.com) |
-| Centro de administración de Microsoft Entra | [https://entra.microsoft.com](https://entra.microsoft.com) |
-| Incidente del caso | `XDR-LAB · Caso Altavista` |
-| Cuenta del participante | `analista.xdr@[TENANT].onmicrosoft.com` (Security Administrator, Conditional Access Administrator, Exchange Administrator y User Administrator en el tenant de pruebas) |
-| Cuentas para comprobar roles | `operador.soc@[TENANT].onmicrosoft.com` (Security Operator) y `lector.soc@[TENANT].onmicrosoft.com` (Security Reader) |
-| Usuarios del caso | `ana.mora`, `bruno.diaz`, `carla.rios`, `diego.luna` (lote) y `elena.vega` (fuera del lote) |
-| Dispositivos del caso | `XDR-WS01` (usuaria ana.mora) y `XDR-WS02` (usuario bruno.diaz) |
-| Bitácora del caso | [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) |
-| Novedades del portal | [What's new in Microsoft Defender XDR](https://learn.microsoft.com/es-es/defender-xdr/whats-new) |
-| Advanced Hunting | Portal de Defender > **Investigación y respuesta > Búsqueda > Búsqueda avanzada** |
+### Actividad 2. Revisar las entidades del caso
 
-> Sustituye `[TENANT]` por el nombre del tenant de pruebas que te asigne el instructor. Todos los usuarios, equipos, dominios y mensajes del caso son de laboratorio. No escribas contraseñas, claves ni tokens en la bitácora, en capturas ni en el chat del curso.
+#### Paso a paso
 
-## Entorno de laboratorio
+1. Abre [Incidentes de Microsoft Defender](https://security.microsoft.com/incidents).
+2. Busca `XDR-LAB · Caso Altavista`.
+3. Si existe, abre el incidente y revisa:
+   - **Historia del ataque**.
+   - **Alertas**.
+   - **Activos**.
+   - **Evidencia y respuesta**.
+4. Identifica únicamente las entidades que el portal muestre:
+   - Cuentas: Ana, Bruno, Carla, Diego y Elena.
+   - Correo: asunto, destinatarios y URL de campaña.
+   - Dispositivos: XDR-WS01 y, solo si se preparó, XDR-WS02.
+5. Anota la primera alerta, la última alerta y el servicio que informó cada señal.
+6. Si no existe el incidente, registra las alertas disponibles por servicio. No agrupes señales inexistentes ni inventes correlaciones.
 
-| Componente | Versión / licencia | Uso en la práctica | Fuente oficial |
-|---|---|---|---|
-| Microsoft Defender XDR (portal de Microsoft Defender) | Servicio en la nube (versión vigente) | Incidentes, Advanced Hunting, Action Center y respuesta coordinada | https://learn.microsoft.com/es-es/defender-xdr/microsoft-365-defender |
-| Microsoft 365 E5 | Licencia del tenant de pruebas | Licenciamiento de cuentas y servicios del taller | https://learn.microsoft.com/es-es/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-365-security-compliance-licensing-guidance |
-| Microsoft Defender for Endpoint | Plan 2 | Device Timeline, Live Response, paquete de investigación, aislamiento | https://learn.microsoft.com/es-es/defender-endpoint/ |
-| Microsoft Defender for Office 365 | Plan 2 | Threat Explorer, purga de mensajes y políticas de protección | https://learn.microsoft.com/es-es/defender-office-365/ |
-| Microsoft Defender for Identity | Servicio en la nube (sensor si existe AD DS) | Señales de identidad del incidente | https://learn.microsoft.com/es-es/defender-for-identity/ |
-| Microsoft Entra ID P2 | Identity Protection y acceso condicional | Usuarios en riesgo y directivas basadas en riesgo | https://learn.microsoft.com/es-es/entra/id-protection/ |
-| KQL en Advanced Hunting | Esquema vigente de Advanced Hunting | Correlación de correo, identidades y dispositivos | https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-overview |
-| Microsoft Sentinel / ISOC | Vista previa pública (si el tenant es elegible) | Revisión de Cases, Automations e integración SIEM/XDR | https://learn.microsoft.com/es-es/azure/sentinel/microsoft-sentinel-defender-portal |
-| Microsoft Edge o Google Chrome | Versión actual | Acceso a los portales | https://www.microsoft.com/es-es/edge |
+**Verificación:** la bitácora tiene las entidades confirmadas y separa las superficies comprobadas de las pendientes.
 
-> Microsoft Defender XDR, Entra ID y Exchange Online son servicios en la nube que se actualizan continuamente: los nombres de menús y botones pueden variar ligeramente. Si una opción no aparece, regístralo en la bitácora como **no disponible en el tenant** y continúa con la alternativa indicada.
+### Actividad 3. Correlacionar las evidencias con KQL
 
-## Recursos
+#### Paso a paso
 
-| Recurso | Descripción |
-|---|---|
-| [Bitacora_Caso_XDR.md](recursos/Bitacora_Caso_XDR.md) | Plantilla de bitácora que se completa en las cinco prácticas. |
-| [consultas_p1.kql](recursos/consultas_p1.kql) | Consultas de correlación de entidades y línea de tiempo de alertas. |
-| [Setup Guide](../SETUP_GUIDE.md) | Preparación del tenant y de los datos del caso que realiza el instructor. |
-
-## Instrucciones
-
-### Tarea 1. Preparar la bitácora y revisar el panel de inicio (7 min)
-
-**Objetivo de la tarea:** Tener la bitácora del caso abierta y registrar qué tarjetas del panel de inicio aportan información útil al incidente.
-
-Paso 1. Descargar [Bitacora_Caso_XDR.md](recursos/Bitacora_Caso_XDR.md) y abrirla en un editor de texto (por ejemplo, Visual Studio Code o el Bloc de notas). Completar la sección **Datos generales** con tu nombre, el tenant asignado y la fecha.
-
-Paso 2. Iniciar sesión en el [portal de Microsoft Defender](https://security.microsoft.com) con `analista.xdr@[TENANT].onmicrosoft.com`.
-
-Paso 3. En **Inicio**, identificar las tarjetas relacionadas con incidentes activos, identidades en riesgo, dispositivos y amenazas de correo. Seleccionar cada tarjeta relevante para comprobar a qué vista lleva.
-
-Paso 4. Registrar en la bitácora, sección **Práctica 1 > Panel de inicio**, al menos tres tarjetas, la pregunta del incidente que ayudan a responder y el servicio que aporta sus datos.
-
-> ✅ **Comprobación:** La bitácora tiene los datos generales y al menos tres tarjetas del panel de inicio con su servicio de origen.
-
-### Tarea 2. Correlacionar el incidente y sus entidades (11 min)
-
-**Objetivo de la tarea:** Identificar alertas, entidades afectadas y servicios de origen del incidente del caso.
-
-Paso 1. Abrir **Investigación y respuesta > Incidentes y alertas > Incidentes** y buscar `XDR-LAB · Caso Altavista`. Abrir el incidente.
-
-Paso 2. En la pestaña **Historia del ataque** (Attack story), revisar el gráfico del incidente y las alertas en orden cronológico. Anotar la primera y la última alerta.
-
-Paso 3. Abrir las pestañas **Alertas**, **Recursos** (Assets: dispositivos, usuarios y buzones) y **Evidencia y respuesta**. Anotar las entidades afectadas por superficie: identidades, buzones/mensajes y dispositivos.
-
-Paso 4. Abrir **Búsqueda avanzada** en una pestaña nueva y ejecutar la siguiente consulta (también está en [consultas_p1.kql](recursos/consultas_p1.kql)):
+1. Abre [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting).
+2. Ejecuta la consulta de entidades guardada en [consultas_p1.kql](recursos/consultas_p1.kql).
+3. En ambas consultas, sustituye `[TENANT]` por el dominio inicial del tenant y `[URL-CAMPAÑA]` por la URL exacta registrada en la bitácora. Si la URL no está disponible, deja constancia y elimina la condición específica de URL.
 
 ```kql
-// Práctica 1 · Entidades del caso por servicio de origen (últimos 7 días)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Alias = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
 let Equipos = dynamic(["xdr-ws01", "xdr-ws02"]);
+let UrlCampana = "[URL-CAMPAÑA]";
 AlertEvidence
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios) or AccountName has_any (Usuarios)
-    or DeviceName has_any (Equipos) or EntityType in ("MailMessage", "Mailbox", "Url")
-| summarize Alertas = dcount(AlertId), Titulos = make_set(Title, 10),
-            Entidades = make_set(coalesce(AccountUpn, DeviceName, EmailSubject, RemoteUrl, FileName), 15)
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
+    or AccountName in~ (Alias)
+    or tolower(tostring(split(DeviceName, ".")[0])) in (Equipos)
+    or (EntityType == "MailMessage" and EmailSubject contains "Actualización de nómina")
+    or (EntityType == "Url" and RemoteUrl =~ UrlCampana)
+| summarize
+    Alertas = dcount(AlertId),
+    Titulos = make_set(Title, 10),
+    Entidades = make_set(
+        coalesce(AccountUpn, DeviceName, EmailSubject, RemoteUrl, FileName),
+        15
+    )
     by ServiceSource, EntityType
 | order by ServiceSource asc, Alertas desc
 ```
 
-La consulta agrupa la evidencia por servicio de origen (`ServiceSource`) y tipo de entidad. No es necesario modificarla.
-
-Paso 5. Ejecutar la segunda consulta para obtener la secuencia temporal de las alertas:
+4. Ejecuta también la consulta de línea de tiempo incluida en el mismo archivo:
 
 ```kql
-// Práctica 1 · Línea de tiempo resumida de alertas por servicio
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Alias = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
 let Equipos = dynamic(["xdr-ws01", "xdr-ws02"]);
+let UrlCampana = "[URL-CAMPAÑA]";
 AlertEvidence
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios) or DeviceName has_any (Equipos) or EntityType == "MailMessage"
-| summarize PrimeraEvidencia = min(Timestamp), UltimaEvidencia = max(Timestamp) by AlertId, Title, ServiceSource
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
+    or AccountName in~ (Alias)
+    or tolower(tostring(split(DeviceName, ".")[0])) in (Equipos)
+    or (EntityType == "MailMessage" and EmailSubject contains "Actualización de nómina")
+    or (EntityType == "Url" and RemoteUrl =~ UrlCampana)
+| summarize
+    PrimeraEvidencia = min(Timestamp),
+    UltimaEvidencia = max(Timestamp)
+    by AlertId, Title, ServiceSource
 | order by PrimeraEvidencia asc
 ```
 
-Paso 6. Comparar los resultados con lo observado en el incidente. Registrar en la bitácora qué entidades aparecen en más de un servicio (por ejemplo, una usuaria que recibió el correo y además usa un equipo con alertas).
+5. Compara los resultados con el incidente.
+6. En la bitácora, registra al menos una relación entre servicios solo si los datos la confirman.
+7. Si una tabla, columna o consulta no está disponible, escribe el motivo observado y continúa con las evidencias del portal.
 
-> ✅ **Comprobación:** La bitácora contiene las entidades por superficie y al menos una relación entre dos servicios distintos.
+**Verificación:** la bitácora contiene entidades por superficie y distingue datos reales de datos ausentes.
 
-### Tarea 3. Establecer la prioridad y las acciones iniciales (10 min)
+### Actividad 4. Establecer prioridad y acciones iniciales
 
-**Objetivo de la tarea:** Dejar el incidente asignado, etiquetado y con una prioridad justificada, junto con las primeras acciones de investigación y respuesta.
+#### Paso a paso
 
-Paso 1. En el incidente, seleccionar **Administrar incidente** (Manage incident). Asignarte el incidente, cambiar el estado a **En curso** (In progress) y agregar las etiquetas `XDR-LAB` y `Caso-Altavista`.
+1. Si el incidente existe, abre **Administrar incidente**.
+2. Asigna el incidente a `analista.xdr`.
+3. Cambia el estado a **En curso**.
+4. Agrega las etiquetas `XDR-LAB` y `Caso-Altavista`.
+5. Revisa la gravedad y la puntuación de prioridad que muestre el portal.
+6. Escribe una justificación breve basada en las superficies afectadas y las evidencias confirmadas.
+7. En la bitácora, crea entre cuatro y seis acciones iniciales. Indica:
+   - Superficie.
+   - Responsable.
+   - Acción.
+   - Práctica en la que se ejecutará.
+8. Si no puedes administrar el incidente, registra el bloqueo y confirma los permisos con el instructor.
 
-Paso 2. Revisar la gravedad del incidente y, si aparece, la **puntuación de prioridad** (priority score). Comparar con lo que encontraste: número de superficies afectadas, cuentas en riesgo y alertas de dispositivo.
+**Verificación:** el incidente está asignado y etiquetado, o su limitación de permisos está documentada.
 
-Paso 3. Escribir en el campo de comentarios del incidente una justificación breve de la prioridad (2 a 3 líneas). No incluir contraseñas ni datos personales.
+### Actividad 5. Revisar integraciones y capacidades
 
-Paso 4. En la bitácora, completar la tabla **Acciones iniciales** con 4 a 6 acciones ordenadas por urgencia. Por cada acción indicar superficie (identidad, correo o dispositivo), responsable y práctica del taller en la que se ejecutará (2, 3, 4 o 5).
+#### Paso a paso
 
-Paso 5. Comprobar si en el menú de navegación aparecen **Cases** (Casos) y **Automations** (Automatizaciones). Si aparecen, crear un caso llamado `Caso Altavista [TU NOMBRE]`, vincularle el incidente y revisar qué automatizaciones están asociadas. Si no aparecen, registrar en la bitácora que la capacidad **no está habilitada en el tenant**.
+1. Abre [Incidentes](https://security.microsoft.com/incidents) y [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting).
+2. Comprueba si los servicios de correo, identidad y endpoint aparecen en las vistas o consultas disponibles.
+3. Abre [Configuración de Microsoft Defender](https://security.microsoft.com/settings).
+4. Revisa las áreas **Permisos**, **Puntos de conexión** y las integraciones visibles.
+5. Comprueba si la opción **Microsoft Sentinel** aparece en la navegación. No crees áreas de trabajo ni playbooks.
+6. Completa en la bitácora la matriz de capacidades:
+   - Advanced Hunting.
+   - Detecciones personalizadas.
+   - Microsoft Sentinel o ISOC.
+   - Casos, si están disponibles.
+   - Automatizaciones, si están disponibles.
+7. Usa uno de estos estados:
+   - **Disponible**.
+   - **Vista previa**.
+   - **No habilitado en el tenant**.
+   - **Pendiente de comprobar**.
+8. Conserva una captura o el nombre exacto de la vista solo si está permitido por el instructor.
 
-> ✅ **Comprobación:** El incidente está asignado a ti, en curso y etiquetado; la bitácora tiene la prioridad justificada y las acciones iniciales.
+**Verificación:** la matriz identifica el estado real de al menos cinco capacidades y registra una evidencia o limitación.
 
-### Tarea 4. Documentar novedades, servicios e integraciones (8 min)
-
-**Objetivo de la tarea:** Completar la matriz de capacidades distinguiendo lo comprobado, lo que está en vista previa y lo pendiente.
-
-Paso 1. Abrir la página [What's new in Microsoft Defender XDR](https://learn.microsoft.com/es-es/defender-xdr/whats-new) y localizar las entradas de septiembre y noviembre de 2026 sobre Cases, Automations, Advanced Hunting, detecciones personalizadas e integración SIEM/XDR (Microsoft Sentinel e ISOC).
-
-Paso 2. En el portal, abrir **Configuración > Microsoft Defender XDR** y **Configuración > Puntos de conexión > Características avanzadas** para comprobar qué servicios e integraciones están conectados (por ejemplo, Defender for Identity, Defender for Office 365, Microsoft Sentinel).
-
-Paso 3. Comprobar si **Microsoft Sentinel** aparece en el menú del portal. No crear un área de trabajo ni ejecutar playbooks: si no está disponible, limitarse a la revisión documental.
-
-Paso 4. Completar en la bitácora la **Matriz de capacidades** con al menos cinco filas: capacidad, servicio de origen de la señal, estado (**Disponibilidad general**, **Vista previa**, **No habilitada en el tenant**), pregunta del incidente que ayuda a responder y evidencia (pantalla o resultado de consulta).
-
-> ✅ **Comprobación:** La matriz tiene al menos cinco capacidades con su estado real en el tenant y la evidencia que lo comprueba.
-
-### Resultado esperado
+## Resultado esperado
 
 Al finalizar la práctica deberás contar con:
 
-- El incidente `XDR-LAB · Caso Altavista` asignado a tu cuenta, en estado En curso y con las etiquetas `XDR-LAB` y `Caso-Altavista`.
-- La bitácora con las entidades por superficie, la prioridad justificada y 4 a 6 acciones iniciales.
-- La matriz de capacidades con el estado real de Cases, Automations, Advanced Hunting, detecciones personalizadas y Sentinel/ISOC en el tenant.
+- El estado real del incidente documentado.
+- Las entidades confirmadas por identidad, correo y dispositivo.
+- Al menos una relación multidominio sustentada por evidencia, o la indicación explícita de que no se pudo comprobar.
+- La prioridad y las acciones iniciales justificadas.
+- Una matriz de capacidades comprobadas, pendientes o no habilitadas.
+- La bitácora preparada para las prácticas siguientes.
 
-<!-- Agregar captura del resultado esperado: ../images/p01-resultado.png -->
+## Continuidad del caso
 
-## Resumen
+Conserva en la bitácora:
 
-Durante esta práctica:
+- Las cuentas del lote: Ana, Bruno, Carla y Diego.
+- Elena Vega como cuenta fuera del lote.
+- XDR-WS01 como dispositivo disponible.
+- XDR-WS02 solo si se incorporó y produjo datos reales.
+- La URL y el asunto registrados de la campaña.
+- Las acciones iniciales que se ejecutarán en las prácticas siguientes.
 
-- Relacionaste cada señal del caso con el servicio de Defender que la origina.
-- Correlacionaste entidades de identidad, correo y dispositivo con Advanced Hunting.
-- Priorizaste el incidente y definiste las acciones iniciales para las siguientes prácticas.
-- Distinguiste entre capacidades disponibles, en vista previa y no habilitadas en el tenant.
+## Referencias
 
-**Continuidad del caso:** la lista de cuentas afectadas y las acciones iniciales de identidad que registraste se usan en la Práctica 2.
-
-## Solución de problemas frecuentes
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| No aparece el incidente `XDR-LAB · Caso Altavista` | El incidente se creó con otro nombre o los filtros ocultan incidentes resueltos | Quitar los filtros de estado y buscar por la etiqueta `XDR-LAB`; si no existe, avisar al instructor (Setup Guide, sección 6). |
-| La consulta devuelve 0 filas | El intervalo de tiempo no cubre la preparación del caso | Cambiar `ago(7d)` por `ago(30d)` y volver a ejecutar. |
-| Error de tabla o columna en Advanced Hunting | El esquema cambió o el servicio no está conectado | Revisar el panel **Esquema** de Búsqueda avanzada y registrar el servicio como no disponible. |
-| No se puede asignar el incidente | La cuenta no tiene permisos de respuesta | Cerrar sesión e iniciar con `analista.xdr`; comprobar los roles con el instructor. |
-
-## Recursos opcionales y referencias
-
-- [Investigar incidentes en el portal de Microsoft Defender](https://learn.microsoft.com/es-es/defender-xdr/investigate-incidents)
+- [Investigación de incidentes en Microsoft Defender XDR](https://learn.microsoft.com/es-es/defender-xdr/investigate-incidents)
 - [Administrar incidentes](https://learn.microsoft.com/es-es/defender-xdr/manage-incidents)
-- [Esquema de Advanced Hunting](https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-schema-tables)
-- [Microsoft Sentinel en el portal de Defender](https://learn.microsoft.com/es-es/azure/sentinel/microsoft-sentinel-defender-portal)
-- [Novedades de Microsoft Defender XDR](https://learn.microsoft.com/es-es/defender-xdr/whats-new)
+- [Advanced Hunting: descripción general](https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-overview)
+- [Esquema de tablas de Advanced Hunting](https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-schema-tables)
+- [Microsoft Sentinel en el portal de Microsoft Defender](https://learn.microsoft.com/es-es/azure/sentinel/microsoft-sentinel-defender-portal)
 
 ---
 
-[Inicio](../README.md) · [Siguiente: Práctica 2 ➡](../Capitulo02/README.md)
+[Inicio](../README.md) · [Siguiente: Práctica 2](../Capitulo02/README.md)

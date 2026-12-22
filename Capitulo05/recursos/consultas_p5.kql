@@ -1,15 +1,55 @@
 // Práctica 5 · Comprobación posterior por superficie (ejecutar tras la remediación)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna"]);
-let Corte = ago(2h);   // ajusta al momento en que terminaste la contención
-union
- (EntraIdSignInEvents | where Timestamp > Corte and AccountUpn has_any (Usuarios)
-    | summarize Valor = strcat(count(), " inicios; fallidos: ", countif(ErrorCode != 0)) by Objeto = AccountUpn
-    | extend Superficie = "Identidad"),
- (EmailEvents | where Timestamp > Corte and Subject has "Actualización de nómina"
-    | summarize Valor = strcat(count(), " mensajes nuevos de la campaña") by Objeto = SenderFromAddress
-    | extend Superficie = "Correo"),
- (DeviceEvents | where Timestamp > Corte and DeviceName startswith "xdr-ws"
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Dispositivos = dynamic(["xdr-ws01"]); // Añade xdr-ws02 solo si se preparó
+let Corte = todatetime("2026-12-21T00:00:00Z"); // Sustituye por la hora UTC real de fin de la actividad 3
+let BaseUsuarios =
+    print lista = Usuarios
+    | mv-expand Objeto = lista to typeof(string)
+    | project Objeto;
+let IdentidadEventos =
+    EntraIdSignInEvents
+    | where Timestamp > Corte and AccountUpn in~ (Usuarios)
+    | summarize Inicios = count(), Fallidos = countif(ErrorCode != 0) by Objeto = AccountUpn;
+let Identidad =
+    BaseUsuarios
+    | join kind=leftouter IdentidadEventos on Objeto
+    | project Superficie = "Identidad", Objeto,
+              Resultado = strcat("inicios=", tostring(coalesce(Inicios, tolong(0))),
+                                 "; fallidos=", tostring(coalesce(Fallidos, tolong(0))));
+let CorreoEventos =
+    EmailEvents
+    | where Timestamp > Corte and Subject contains "Actualización de nómina"
+    | where RecipientEmailAddress in~ (Usuarios)
+    | summarize Mensajes = count() by Objeto = RecipientEmailAddress;
+let Correo =
+    BaseUsuarios
+    | join kind=leftouter CorreoEventos on Objeto
+    | project Superficie = "Correo", Objeto,
+              Resultado = strcat("mensajes de campaña=", tostring(coalesce(Mensajes, tolong(0))));
+let BaseDispositivos =
+    print lista = Dispositivos
+    | mv-expand Objeto = lista to typeof(string)
+    | project Objeto;
+let DispositivoEventos =
+    DeviceEvents
+    | where Timestamp > Corte
+    | extend NombreCorto = tolower(tostring(split(DeviceName, ".")[0]))
+    | where NombreCorto in (Dispositivos)
     | where ActionType in ("ScheduledTaskCreated", "AntivirusDetection")
-    | summarize Valor = strcat(count(), " eventos: ", strcat_array(make_set(ActionType), ", ")) by Objeto = DeviceName
-    | extend Superficie = "Dispositivo")
-| project Superficie, Objeto, Valor
+    | summarize Eventos = count(), Tipos = make_set(ActionType) by Objeto = NombreCorto;
+let Dispositivo =
+    BaseDispositivos
+    | join kind=leftouter DispositivoEventos on Objeto
+    | project Superficie = "Dispositivo", Objeto,
+              Resultado = strcat("eventos=", tostring(coalesce(Eventos, tolong(0))),
+                                 "; tipos=",
+                                 iif(isempty(tostring(Tipos)), "ninguno", strcat_array(Tipos, ", ")));
+union Identidad, Correo, Dispositivo
+| project Superficie, Objeto, Resultado
+| order by Superficie asc, Objeto asc

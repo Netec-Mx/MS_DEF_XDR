@@ -2,7 +2,7 @@
 let Asunto = "Actualización de nómina";
 let DominioRemitente = "[TENANT-EXT].onmicrosoft.com";
 EmailEvents
-| where Timestamp > ago(7d)
+| where Timestamp > ago(14d)
 | where Subject has Asunto or SenderFromDomain =~ DominioRemitente
 | project Timestamp, NetworkMessageId, RecipientEmailAddress, SenderFromAddress, Subject,
           DeliveryAction, LatestDeliveryLocation, ThreatTypes, OrgLevelAction, OrgLevelPolicy,
@@ -12,24 +12,29 @@ EmailEvents
 // Práctica 3 · URL de la campaña, clics y relación con identidades y dispositivos
 let Asunto = "Actualización de nómina";
 let Mensajes = EmailEvents
-    | where Timestamp > ago(7d) and Subject has Asunto
+    | where Timestamp > ago(14d) and Subject has Asunto
     | project NetworkMessageId, RecipientEmailAddress;
 let Urls = EmailUrlInfo
     | where NetworkMessageId in ((Mensajes | project NetworkMessageId))
     | distinct Url, UrlDomain;
 let Dominios = toscalar(Urls | summarize make_set(UrlDomain));
 union
- (UrlClickEvents | where Timestamp > ago(7d) and Url in ((Urls | project Url))
+ (UrlClickEvents | where Timestamp > ago(14d) and Url in ((Urls | project Url))
     | project Timestamp, Fuente = "Clic (Safe Links)", Cuenta = AccountUpn, Detalle = strcat(ActionType, " · ", Url)),
- (DeviceNetworkEvents | where Timestamp > ago(7d) and RemoteUrl has_any (Dominios)
+ (DeviceNetworkEvents
+    | where Timestamp > ago(14d)
+    | extend Host = tolower(tostring(parse_url(
+        iif(RemoteUrl startswith "http", RemoteUrl, strcat("https://", RemoteUrl))
+    ).Host))
+    | where Host in~ (Dominios)
     | project Timestamp, Fuente = "Conexión desde dispositivo", Cuenta = InitiatingProcessAccountName, Detalle = strcat(DeviceName, " · ", RemoteUrl))
 | order by Timestamp asc
 
 // Práctica 3 · Estado posterior de los mensajes purgados
 let Asunto = "Actualización de nómina";
-let Ids = EmailEvents | where Timestamp > ago(7d) and Subject has Asunto | project NetworkMessageId;
+let Ids = EmailEvents | where Timestamp > ago(14d) and Subject has Asunto | project NetworkMessageId;
 EmailPostDeliveryEvents
-| where Timestamp > ago(7d)
+| where Timestamp > ago(14d)
 | where NetworkMessageId in (Ids)
 | project Timestamp, RecipientEmailAddress, Action, ActionType, ActionTrigger, ActionResult, DeliveryLocation
 | order by Timestamp desc

@@ -39,13 +39,13 @@ Justificación:
 
 ### Matriz de capacidades
 
-| Capacidad | Servicio de origen de la señal | Estado en el tenant | Pregunta del incidente | Evidencia |
-|---|---|---|---|---|
-| Cases | | | | |
-| Automations | | | | |
-| Advanced Hunting | | | | |
-| Detecciones personalizadas | | | | |
-| Microsoft Sentinel / ISOC | | | | |
+| Capacidad | Estado | Evidencia o limitación | Pregunta del incidente |
+|---|---|---|---|
+| Advanced Hunting | Disponible / Vista previa / No habilitado / Pendiente | | |
+| Detecciones personalizadas | Disponible / Vista previa / No habilitado / Pendiente | | |
+| Casos | Disponible / Vista previa / No habilitado / Pendiente | | |
+| Automatizaciones | Disponible / Vista previa / No habilitado / Pendiente | | |
+| Microsoft Sentinel / ISOC | Disponible / Vista previa / No habilitado / Pendiente | | |
 
 ## Práctica 2
 

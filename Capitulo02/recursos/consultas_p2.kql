@@ -1,9 +1,15 @@
 // Práctica 2 · Inicios de sesión de las cuentas del caso
 // Si la tabla EntraIdSignInEvents no existe en tu tenant, sustitúyela por AADSignInEventsBeta.
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
 EntraIdSignInEvents
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios)
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
 | summarize Inicios = count(), Fallidos = countif(ErrorCode != 0),
             RiesgoDuranteInicio = make_set(RiskLevelDuringSignIn), IPs = make_set(IPAddress, 10),
             Paises = make_set(Country), EstadoAccesoCondicional = make_set(ConditionalAccessStatus)
@@ -11,10 +17,16 @@ EntraIdSignInEvents
 | order by Fallidos desc
 
 // Práctica 2 · Señales de identidad de Defender for Identity (si hay sensor o integración)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
 IdentityLogonEvents
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios)
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
 | summarize Eventos = count(), Acciones = make_set(ActionType), Aplicaciones = make_set(Application, 10),
             IPs = make_set(IPAddress, 10) by AccountUpn
 | order by Eventos desc

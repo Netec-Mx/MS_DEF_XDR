@@ -19,12 +19,17 @@ Describe en 4 a 6 líneas qué ocurrió, qué superficies se afectaron y en qué
 | bruno.diaz | | | | |
 | carla.rios | | | | |
 | diego.luna | | | | |
+| elena.vega (control, fuera del lote) | | | | |
 
 ## 3. Asuntos pendientes investigados
 
 | Asunto | Consulta o fuente | Respuesta | Evidencia |
 |---|---|---|---|
-| | | | |
+| Otros dispositivos o usuarios contactaron la URL | | | |
+| Carla reenvió mensajes antes de retirar la regla | | | |
+| Estado de las políticas de riesgo | | | |
+| Estado de XDR-WS01 | | | |
+| Estado de XDR-WS02, si existe | | | |
 
 ## 4. Acciones de contención y remediación
 

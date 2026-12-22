@@ -1,278 +1,237 @@
-# Práctica 2. Investigación de cuentas en riesgo y control de acceso del mismo caso
+# Práctica 2. Investigación de cuentas en riesgo y control de acceso
 
-**Módulo 2. Protección de identidades y cuentas en riesgo**
+## Objetivo
 
-## Objetivo de la práctica:
+Investigar las cuentas del caso y validar directivas de acceso condicional basadas en riesgo. Activar una directiva solo para el grupo de laboratorio. Remediar únicamente las cuentas incluidas en el lote aprobado.
 
-Al finalizar la práctica, serás capaz de:
+## Duración estimada
 
-- Relacionar las señales de identidad con las evidencias de correo y dispositivo del incidente.
-- Crear directivas de acceso condicional basadas en riesgo y validarlas en modo Report-only.
-- Activar de forma controlada una directiva limitada al grupo de laboratorio.
-- Remediar un lote de cuentas en riesgo y documentar las acciones permitidas según el rol administrativo.
+72 minutos.
 
-**Objetivo del temario:** Validar y activar de forma controlada políticas basadas en riesgo y documentar, para cada cuenta del lote, la remediación y contención ejecutadas, su resultado posterior y cualquier limitación por rol.
+## Requisitos previos
 
-**Descripción:** La investigación continúa con las cuentas en riesgo identificadas en la Práctica 1. Relacionarás las señales de identidad con las evidencias acumuladas, crearás dos directivas de acceso condicional basadas en riesgo en modo **Report-only** (solo informe), validarás su efecto, activarás una de ellas únicamente para el grupo de laboratorio y remediarás un lote de cuatro cuentas. Por último, comprobarás qué acciones de contención puede ejecutar cada rol administrativo. La cuenta `elena.vega` está en riesgo pero **fuera del lote**: no debe recibir ninguna acción.
+- Microsoft Entra ID P2 y Microsoft 365 E5 asignados al tenant de laboratorio.
+- Cuenta `analista.xdr@[TENANT].onmicrosoft.com` con Security Administrator y Conditional Access Administrator.
+- Cuenta `operador.soc@[TENANT].onmicrosoft.com` con Security Operator.
+- Cuenta `lector.soc@[TENANT].onmicrosoft.com` con Security Reader.
+- Grupo `GRP-XDR-Lote-Riesgo` con Ana, Bruno, Carla y Diego.
+- Elena Vega fuera del grupo `GRP-XDR-Lote-Riesgo`.
+- Cuentas `bg-admin@[TENANT].onmicrosoft.com` y `bg-admin-02@[TENANT].onmicrosoft.com` excluidas de las directivas de laboratorio.
+- Permisos delegados de Microsoft Graph aprobados para la remediación.
+- Resultados de la Práctica 1 registrados en la bitácora.
 
-## Objetivo Visual
+> Realiza las acciones solo en cuentas y recursos del tenant de laboratorio. Las señales de riesgo no están garantizadas. No afirmes que una cuenta está comprometida solo por pertenecer al caso.
 
-Actividades de la práctica y su duración:
+## Escenario
 
-```mermaid
-flowchart LR
-    I(["Inicio"])
-    I --> T1["Tarea 1<br/>Relacionar las señales de identidad con el incidente<br/>⏱️ 12 min"]
-    T1 --> T2["Tarea 2<br/>Crear directivas basadas en riesgo en Report-only<br/>⏱️ 15 min"]
-    T2 --> T3["Tarea 3<br/>Validar el resultado en Report-only<br/>⏱️ 12 min"]
-    T3 --> T4["Tarea 4<br/>Activar la directiva de forma controlada<br/>⏱️ 10 min"]
-    T4 --> T5["Tarea 5<br/>Remediar el lote de cuentas en riesgo<br/>⏱️ 15 min"]
-    T5 --> T6["Tarea 6<br/>Comprobar la contención según los roles administrativos<br/>⏱️ 8 min"]
-    T6 --> F(["Lote remediado y directivas validadas"])
-    classDef t fill:#e8f0fe,stroke:#1f4e79,color:#1f2a44
-    classDef f fill:#fff4ce,stroke:#b08900,color:#1f2a44
-    class T1,T2,T3,T4,T5,T6 t
-    class F f
-```
+La campaña del caso pudo afectar cuentas de Altavista. Debes distinguir una detección automática de una confirmación manual. Después validarás controles de acceso basados en riesgo y remediarás solo el lote aprobado.
 
-Flujo de decisión para las cuentas del lote:
+## Actividades
 
-```mermaid
-flowchart TD
-    S["Señales de identidad<br/>usuarios e inicios de sesión en riesgo"] --> E["Correlación con<br/>correo y dispositivos"]
-    E --> RO["Directivas en Report-only<br/>riesgo de usuario y de inicio"]
-    RO --> V{"¿El resultado afecta solo<br/>al grupo de laboratorio?"}
-    V -- "No" --> AJ["Ajustar asignación<br/>y exclusiones"] --> RO
-    V -- "Sí" --> ON["Activación controlada<br/>GRP-XDR-Lote-Riesgo"]
-    ON --> LOT["Remediación del lote<br/>ana, bruno, carla, diego"]
-    LOT --> ROL["Contención según rol<br/>Security Operator y Security Reader"]
-    ROL --> DOC["Bitácora: acción, resultado<br/>y limitación por cuenta"]
-    style ON fill:#fff4ce,stroke:#b08900
-    style DOC fill:#e8f0fe,stroke:#1f4e79
-```
+### Actividad 1. Revisar el riesgo de las cuentas
 
-## Duración aproximada:
+#### Paso a paso
 
-- 72 minutos.
+1. Abre [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers).
+2. Abre [Detecciones de riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskDetections).
+3. Filtra por las cinco cuentas del caso.
+4. Para cada cuenta, registra:
+   - Nivel de riesgo.
+   - Tipo de detección.
+   - Estado.
+   - Hora.
+   - Si fue confirmada manualmente por un administrador.
+5. Registra como **Sin señal** si una cuenta no aparece. No la marques como arriesgada sin evidencia.
+6. En la bitácora, relaciona cada cuenta con el correo recibido y el dispositivo asignado.
 
-## Tabla de ayuda:
+**Verificación:** las cinco cuentas tienen un estado: en riesgo, confirmada, remediada, descartada o sin señal.
 
-Utiliza esta información durante el laboratorio.
+### Actividad 2. Correlacionar las señales con KQL
 
-| Elemento | Valor |
-|---|---|
-| Portal de Microsoft Defender | [https://security.microsoft.com](https://security.microsoft.com) |
-| Centro de administración de Microsoft Entra | [https://entra.microsoft.com](https://entra.microsoft.com) |
-| Incidente del caso | `XDR-LAB · Caso Altavista` |
-| Cuenta del participante | `analista.xdr@[TENANT].onmicrosoft.com` (Security Administrator, Conditional Access Administrator, Exchange Administrator y User Administrator en el tenant de pruebas) |
-| Cuentas para comprobar roles | `operador.soc@[TENANT].onmicrosoft.com` (Security Operator) y `lector.soc@[TENANT].onmicrosoft.com` (Security Reader) |
-| Usuarios del caso | `ana.mora`, `bruno.diaz`, `carla.rios`, `diego.luna` (lote) y `elena.vega` (fuera del lote) |
-| Dispositivos del caso | `XDR-WS01` (usuaria ana.mora) y `XDR-WS02` (usuario bruno.diaz) |
-| Bitácora del caso | [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) |
-| Grupo del lote | `GRP-XDR-Lote-Riesgo` (ana.mora, bruno.diaz, carla.rios, diego.luna) |
-| Cuenta de emergencia excluida | `bg-admin@[TENANT].onmicrosoft.com` (no modificar) |
-| Directivas que crearás | `XDR-LAB-CA01-Riesgo-Usuario-Alto` y `XDR-LAB-CA02-Riesgo-Inicio-Medio` |
-| Permisos de Graph | `IdentityRiskyUser.ReadWrite.All`, `User.ReadWrite.All`, `User.RevokeSessions.All` |
+#### Paso a paso
 
-> Sustituye `[TENANT]` por el nombre del tenant de pruebas que te asigne el instructor. Todos los usuarios, equipos, dominios y mensajes del caso son de laboratorio. No escribas contraseñas, claves ni tokens en la bitácora, en capturas ni en el chat del curso.
-
-## Entorno de laboratorio
-
-| Componente | Versión / licencia | Uso en la práctica | Fuente oficial |
-|---|---|---|---|
-| Microsoft Entra ID P2 | Identity Protection y acceso condicional | Usuarios en riesgo y directivas basadas en riesgo | https://learn.microsoft.com/es-es/entra/id-protection/ |
-| Microsoft Defender XDR (portal de Microsoft Defender) | Servicio en la nube (versión vigente) | Incidentes, Advanced Hunting, Action Center y respuesta coordinada | https://learn.microsoft.com/es-es/defender-xdr/microsoft-365-defender |
-| Microsoft Defender for Identity | Servicio en la nube (sensor si existe AD DS) | Señales de identidad del incidente | https://learn.microsoft.com/es-es/defender-for-identity/ |
-| KQL en Advanced Hunting | Esquema vigente de Advanced Hunting | Correlación de correo, identidades y dispositivos | https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-overview |
-| Microsoft Graph PowerShell | Módulo Microsoft.Graph 2.x | Remediación por lote de cuentas de laboratorio | https://learn.microsoft.com/es-es/powershell/microsoftgraph/overview |
-| Microsoft 365 E5 | Licencia del tenant de pruebas | Licenciamiento de cuentas y servicios del taller | https://learn.microsoft.com/es-es/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-365-security-compliance-licensing-guidance |
-| Microsoft Edge o Google Chrome | Versión actual | Acceso a los portales | https://www.microsoft.com/es-es/edge |
-
-> Microsoft Defender XDR, Entra ID y Exchange Online son servicios en la nube que se actualizan continuamente: los nombres de menús y botones pueden variar ligeramente. Si una opción no aparece, regístralo en la bitácora como **no disponible en el tenant** y continúa con la alternativa indicada.
-
-## Recursos
-
-| Recurso | Descripción |
-|---|---|
-| [Lote_Cuentas_Riesgo.csv](recursos/Lote_Cuentas_Riesgo.csv) | Lote de cuentas y decisión prevista para cada una. |
-| [Remediar-Lote.ps1](recursos/Remediar-Lote.ps1) | Script de Microsoft Graph PowerShell para revocar sesiones y gestionar el riesgo del lote. |
-| [consultas_p2.kql](recursos/consultas_p2.kql) | Consultas de inicios de sesión y señales de identidad. |
-| [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) | Bitácora del caso (sección Práctica 2). |
-
-## Instrucciones
-
-### Tarea 1. Relacionar las señales de identidad con el incidente (12 min)
-
-**Objetivo de la tarea:** Confirmar, con evidencias, el nivel de riesgo y la relación de cada cuenta con el caso.
-
-Paso 1. En el [centro de administración de Microsoft Entra](https://entra.microsoft.com), abrir **Protección > Identity Protection > Usuarios en riesgo**. Filtrar por estado **En riesgo** y anotar el nivel de riesgo de las cinco cuentas del caso.
-
-Paso 2. Abrir **Detecciones de riesgo** e identificar el tipo de detección de cada cuenta (por ejemplo, *Dirección IP anónima* o *Microsoft Entra threat intelligence*) y si fue confirmada por un administrador.
-
-Paso 3. En Búsqueda avanzada del portal de Defender, ejecutar la consulta de inicios de sesión (archivo [consultas_p2.kql](recursos/consultas_p2.kql)):
+1. Abre [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting).
+2. Ejecuta la consulta de inicios de sesión guardada en [consultas_p2.kql](recursos/consultas_p2.kql):
+3. Antes de ejecutar la consulta, sustituye `[TENANT]` por el dominio inicial del tenant.
 
 ```kql
-// Práctica 2 · Inicios de sesión de las cuentas del caso
-// Si la tabla EntraIdSignInEvents no existe en tu tenant, sustitúyela por AADSignInEventsBeta.
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
 EntraIdSignInEvents
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios)
-| summarize Inicios = count(), Fallidos = countif(ErrorCode != 0),
-            RiesgoDuranteInicio = make_set(RiskLevelDuringSignIn), IPs = make_set(IPAddress, 10),
-            Paises = make_set(Country), EstadoAccesoCondicional = make_set(ConditionalAccessStatus)
+| where Timestamp > ago(14d)
+| where AccountUpn in~ (Usuarios)
+| summarize
+    Inicios = count(),
+    Fallidos = countif(ErrorCode != 0),
+    RiesgoDuranteInicio = make_set(RiskLevelDuringSignIn),
+    IPs = make_set(IPAddress, 10),
+    Paises = make_set(Country),
+    EstadoAccesoCondicional = make_set(ConditionalAccessStatus)
     by AccountUpn
 | order by Fallidos desc
 ```
 
-Paso 4. Si el tenant tiene Defender for Identity conectado, ejecutar también:
+4. Si `EntraIdSignInEvents` no existe en el esquema del tenant, abre el panel **Esquema** y utiliza únicamente una tabla disponible que represente los mismos datos.
+5. Si Defender for Identity está conectado, ejecuta la consulta de identidad incluida en [consultas_p2.kql](recursos/consultas_p2.kql).
+6. Si la tabla no devuelve datos, registra que Defender for Identity no está disponible o que no recibió telemetría.
 
-```kql
-// Práctica 2 · Señales de identidad de Defender for Identity (si hay sensor o integración)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna", "elena.vega"]);
-IdentityLogonEvents
-| where Timestamp > ago(7d)
-| where AccountUpn has_any (Usuarios)
-| summarize Eventos = count(), Acciones = make_set(ActionType), Aplicaciones = make_set(Application, 10),
-            IPs = make_set(IPAddress, 10) by AccountUpn
-| order by Eventos desc
+**Verificación:** la bitácora diferencia las señales de Entra ID Protection de las señales de Defender for Identity.
+
+### Actividad 3. Crear las directivas en modo solo informe
+
+#### Paso a paso
+
+1. Abre [Directivas de acceso condicional](https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies).
+2. Selecciona **Nueva directiva**.
+3. Asigna el nombre `XDR-LAB-CA01-Riesgo-Usuario-Alto`.
+4. En **Usuarios o identidades de carga de trabajo**:
+   - Incluye `GRP-XDR-Lote-Riesgo`.
+   - Excluye `bg-admin@[TENANT].onmicrosoft.com` y `bg-admin-02@[TENANT].onmicrosoft.com`.
+5. En **Recursos de destino**, selecciona **Todos los recursos**.
+6. En **Condiciones > Riesgo de usuario**, marca **Alto**.
+7. En **Controles de acceso > Conceder**, selecciona **Requerir corrección del riesgo**.
+8. Deja la opción **Habilitar directiva** en **Solo informe**.
+9. Crea la directiva.
+10. Crea `XDR-LAB-CA02-Riesgo-Inicio-Medio-Alto` con:
+    - El mismo usuario incluido y la misma exclusión.
+    - Riesgo de inicio de sesión: **Medio** y **Alto**.
+    - Conceder acceso con autenticación multifactor.
+    - Modo **Solo informe**.
+
+Microsoft aplica automáticamente controles asociados a **Requerir corrección del riesgo**. No agregues MFA, cambio de contraseña o frecuencia de inicio de sesión como controles separados salvo que el instructor indique una prueba específica.
+
+**Verificación:** las dos directivas aparecen en **Solo informe** y afectan solo al grupo del lote.
+
+### Actividad 4. Validar las directivas
+
+#### Paso a paso
+
+1. En [Directivas de acceso condicional](https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies), abre **What If**.
+2. Evalúa Ana Mora con riesgo de usuario **Alto**.
+3. Comprueba si `XDR-LAB-CA01-Riesgo-Usuario-Alto` aparece en las directivas que se aplicarían.
+4. Repite la evaluación con Elena Vega y con ambas cuentas de emergencia: `bg-admin@[TENANT].onmicrosoft.com` y `bg-admin-02@[TENANT].onmicrosoft.com`.
+5. Confirma que ninguna directiva de laboratorio se aplica a Elena o a las cuentas de emergencia.
+6. Abre [Registros de inicio de sesión](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/SignIns).
+7. Revisa los resultados **Solo informe** de una cuenta del lote.
+8. Registra el resultado esperado y el observado en la bitácora.
+
+**Verificación:** What If confirma que Ana está dentro del ámbito y Elena y ambas cuentas de emergencia están excluidas.
+
+### Actividad 5. Activar la política de riesgo de usuario
+
+#### Paso a paso
+
+1. Abre `XDR-LAB-CA01-Riesgo-Usuario-Alto`.
+2. Cambia **Habilitar directiva** a **Activado**.
+3. Conserva `XDR-LAB-CA02-Riesgo-Inicio-Medio-Alto` en **Solo informe**.
+4. Guarda la hora exacta de activación en la bitácora.
+5. Comprueba con el instructor que Ana tiene un método MFA válido.
+6. Desde una ventana privada, prueba el inicio de sesión de Ana en [Mi cuenta](https://myaccount.microsoft.com).
+7. Revisa el resultado en [Registros de inicio de sesión](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/SignIns).
+8. En **Acceso condicional**, confirma si la directiva se aplicó y qué resultado produjo.
+9. No completes cambios de contraseña ni cierres sesiones reales fuera del laboratorio.
+
+**Verificación:** la hora de activación está registrada y el resultado de Ana distingue éxito, desafío, bloqueo o no aplicación.
+
+### Actividad 6. Remediar el lote aprobado
+
+#### Paso a paso
+
+1. Revisa [Lote_Cuentas_Riesgo.csv](recursos/Lote_Cuentas_Riesgo.csv).
+2. El CSV es una plantilla, no un registro de detecciones: las decisiones están en `Pendiente` y la evidencia/aprobación en `NO`. Completa cada fila solo después de comprobar la evidencia real y obtener aprobación individual del instructor. En `Motivo`, cita la fuente y hora/ID de la evidencia. No asignes acciones a una cuenta sin señal.
+3. Descarga [Remediar-Lote.ps1](recursos/Remediar-Lote.ps1) a una carpeta local controlada por el instructor.
+4. Revisa el script antes de ejecutarlo.
+5. Conecta PowerShell 7 a Microsoft Graph con los permisos aprobados:
+
+```powershell
+Connect-MgGraph -Scopes `
+    "IdentityRiskyUser.ReadWrite.All", `
+    "User.ReadWrite.All", `
+    "User.RevokeSessions.All", `
+    "GroupMember.Read.All" `
+    -NoWelcome
 ```
 
-Si la tabla no devuelve datos, registrar en la bitácora que la señal de Defender for Identity **no está disponible** en el entorno.
-
-Paso 5. En la bitácora, completar la tabla **Cuentas del caso**: cuenta, nivel de riesgo, tipo de detección, relación con correo (¿recibió la campaña?) y con dispositivo (¿usa XDR-WS01 o XDR-WS02?).
-
-> ✅ **Comprobación:** Las cinco cuentas están en la bitácora con su nivel de riesgo, detección y relación con correo y dispositivo.
-
-### Tarea 2. Crear directivas basadas en riesgo en Report-only (15 min)
-
-**Objetivo de la tarea:** Tener dos directivas de acceso condicional en modo Report-only, limitadas al grupo del lote.
-
-Paso 1. En Entra, abrir **Protección > Acceso condicional > Directivas** y seleccionar **Nueva directiva**.
-
-Paso 2. Nombre: `XDR-LAB-CA01-Riesgo-Usuario-Alto`. En **Usuarios > Incluir**, seleccionar **Seleccionar usuarios y grupos > Usuarios y grupos** y elegir `GRP-XDR-Lote-Riesgo`. En **Excluir**, agregar `bg-admin`.
-
-Paso 3. En **Recursos de destino**, seleccionar **Todos los recursos** (antes *Todas las aplicaciones en la nube*). En **Condiciones > Riesgo de usuario**, configurar **Sí** y marcar solo **Alto**.
-
-Paso 4. En **Conceder**, seleccionar **Conceder acceso**, marcar **Requerir autenticación multifactor** y **Requerir cambio de contraseña**, y elegir **Requerir todos los controles seleccionados**. En **Sesión > Frecuencia de inicio de sesión**, elegir **Cada vez**.
-
-Paso 5. En **Habilitar directiva**, seleccionar **Solo informe** (Report-only) y **Crear**.
-
-Paso 6. Crear una segunda directiva `XDR-LAB-CA02-Riesgo-Inicio-Medio` con la misma asignación y exclusión, **Condiciones > Riesgo de inicio de sesión** en **Alto** y **Medio**, control **Requerir autenticación multifactor**, frecuencia **Cada vez** y estado **Solo informe**.
-
-> ✅ **Comprobación:** Las dos directivas aparecen en la lista con estado Solo informe y asignadas solo a GRP-XDR-Lote-Riesgo.
-
-### Tarea 3. Validar el resultado en Report-only (12 min)
-
-**Objetivo de la tarea:** Comprobar a quién afectarían las directivas antes de activarlas.
-
-Paso 1. En **Acceso condicional > Directivas**, seleccionar **What If**. Usuario: `ana.mora`; riesgo de usuario: **Alto**. Seleccionar **What If** y comprobar que `XDR-LAB-CA01` aparece en **Directivas que se aplicarán**.
-
-Paso 2. Repetir con `elena.vega` (fuera del lote) y riesgo **Alto**. Confirmar que **ninguna** directiva XDR-LAB se aplicaría. Repetir con `bg-admin` y confirmar que está excluida.
-
-Paso 3. Abrir **Supervisión > Registros de inicio de sesión**, filtrar por los usuarios del lote, abrir un inicio de sesión reciente y revisar la pestaña **Solo informe** (Report-only). Anotar el resultado (*Report-only: Failure*, *Report-only: Success* o *Not applied*).
-
-Paso 4. Registrar en la bitácora, sección **Validación Report-only**, el usuario, la directiva, el resultado esperado y el observado. Si un inicio de sesión de prueba no está disponible, indicar que la validación se basó en What If.
-
-> ✅ **Comprobación:** What If confirma que las directivas aplican al lote y no a elena.vega ni a bg-admin.
-
-### Tarea 4. Activar la directiva de forma controlada (10 min)
-
-**Objetivo de la tarea:** Activar solo la directiva de riesgo de usuario alto y comprobar su efecto sobre una cuenta del lote.
-
-Paso 1. Abrir `XDR-LAB-CA01-Riesgo-Usuario-Alto`, cambiar **Habilitar directiva** a **Activado** y guardar. Mantener `XDR-LAB-CA02` en **Solo informe**.
-
-Paso 2. Registrar en la bitácora la hora exacta de la activación (la usarás en la Práctica 5).
-
-Paso 3. Abrir una ventana InPrivate del navegador e intentar iniciar sesión en [https://myaccount.microsoft.com](https://myaccount.microsoft.com) con `ana.mora` (contraseña entregada por el instructor por el canal autorizado). Observar si se solicita MFA y cambio de contraseña o si el acceso se bloquea. Cerrar la ventana sin completar el cambio.
-
-Paso 4. En **Registros de inicio de sesión**, abrir el intento de `ana.mora` y revisar **Acceso condicional**: anotar la directiva aplicada y su resultado.
-
-> ✅ **Comprobación:** El inicio de sesión de ana.mora muestra XDR-LAB-CA01 con resultado aplicado; CA02 sigue en Solo informe.
-
-### Tarea 5. Remediar el lote de cuentas en riesgo (15 min)
-
-**Objetivo de la tarea:** Ejecutar sobre las cuatro cuentas del lote la remediación decidida y comprobar el estado posterior.
-
-Paso 1. Abrir [Lote_Cuentas_Riesgo.csv](recursos/Lote_Cuentas_Riesgo.csv) y revisar la decisión prevista de cada cuenta. Ajustarla si tus evidencias de la Tarea 1 indican otra cosa y anotar el motivo en la bitácora.
-
-Paso 2. Descargar [Remediar-Lote.ps1](recursos/Remediar-Lote.ps1) y el CSV a la carpeta `C:\XdrCurso` de tu equipo. Abrir el script y revisar qué hace cada bloque antes de ejecutarlo.
-
-Paso 3. Abrir PowerShell 7 y ejecutar primero en modo de simulación:
+6. Ejecuta primero el modo de simulación:
 
 ```powershell
 Set-Location C:\XdrCurso
 .\Remediar-Lote.ps1 -RutaCsv .\Lote_Cuentas_Riesgo.csv -Simular
 ```
 
-El modo `-Simular` solo muestra las acciones que se ejecutarían. Inicia sesión con `analista.xdr` cuando se solicite y acepta únicamente los permisos indicados en la tabla de ayuda.
-
-Paso 4. Si la simulación muestra solo las cuatro cuentas del lote, ejecutar la remediación:
+7. Revisa `Resultado_Lote.csv`. Las filas pendientes o sin evidencia confirmada y aprobación individual deben aparecer como omitidas.
+8. Reconfirma el tenant, el grupo y cada decisión con el instructor. El script no modifica cuentas si falta el parámetro `-Aplicar`.
+9. Ejecuta la remediación real solo si la simulación fue correcta y se aprobó cada fila:
 
 ```powershell
-.\Remediar-Lote.ps1 -RutaCsv .\Lote_Cuentas_Riesgo.csv
+.\Remediar-Lote.ps1 -RutaCsv .\Lote_Cuentas_Riesgo.csv -Aplicar
 ```
 
-Paso 5. Para `ana.mora` (decisión **Bloquear y restablecer**), abrir en Entra **Usuarios > ana.mora > Restablecer contraseña** y generar una contraseña temporal. No copiarla en la bitácora: entregarla al instructor por el canal autorizado.
+10. Comprueba cada cuenta individualmente en [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers).
+11. Para Ana, restablece la contraseña solo si el instructor aprobó esta acción.
+12. Confirma que Elena Vega no fue modificada.
+13. Descarga o guarda el archivo `Resultado_Lote.csv` como evidencia.
+14. Desconecta Microsoft Graph:
 
-Paso 6. Volver a **Identity Protection > Usuarios en riesgo** y anotar, por cuenta, el estado posterior del riesgo (**Remediado**, **Descartado**, **Confirmado como comprometido** o **En riesgo**). Confirmar que `elena.vega` sigue sin cambios.
+```powershell
+Disconnect-MgGraph
+```
 
-> ✅ **Comprobación:** Las cuatro cuentas del lote muestran el estado posterior esperado y elena.vega no fue modificada.
+**Verificación:** cada cuenta tiene un estado posterior comprobado; las cuentas sin señal no recibieron acciones y Elena no fue modificada.
 
-### Tarea 6. Comprobar la contención según los roles administrativos (8 min)
+### Actividad 7. Revisar la contención por rol
 
-**Objetivo de la tarea:** Identificar qué acciones de contención puede ejecutar cada rol y documentar las limitaciones.
+#### Paso a paso
 
-Paso 1. Abrir una ventana InPrivate e iniciar sesión en Entra con `operador.soc` (Security Operator). En **Usuarios en riesgo**, seleccionar `diego.luna` y comprobar si están disponibles **Descartar riesgo de usuario** y **Confirmar usuario comprometido**. No ejecutar cambios.
+1. Abre una ventana privada.
+2. Inicia sesión como `operador.soc@[TENANT].onmicrosoft.com`.
+3. Abre [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers).
+4. Selecciona Diego Luna y revisa si aparecen opciones para descartar riesgo o confirmar compromiso.
+5. Abre [Usuarios](https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers) y revisa las opciones de Bruno.
+6. No ejecutes cambios con la cuenta operativa.
+7. Repite la revisión con `lector.soc@[TENANT].onmicrosoft.com`.
+8. Completa la tabla de acciones por rol en la bitácora.
 
-Paso 2. Con la misma cuenta, abrir **Usuarios > bruno.diaz** e intentar **Restablecer contraseña** y **Revocar sesiones**. Anotar si la opción aparece deshabilitada o devuelve un error de permisos.
+**Verificación:** la tabla diferencia permitida, no permitida, no visible y no probada.
 
-Paso 3. Cerrar la ventana y repetir la revisión con `lector.soc` (Security Reader).
-
-Paso 4. Completar en la bitácora la tabla **Acciones por rol**: acción, Security Administrator, Security Operator, Security Reader, y el resultado observado (permitida, no permitida o no visible).
-
-> ✅ **Comprobación:** La tabla Acciones por rol está completa con lo observado para los tres roles.
-
-### Resultado esperado
+## Resultado esperado
 
 Al finalizar la práctica deberás contar con:
 
-- Las directivas `XDR-LAB-CA01` (activada) y `XDR-LAB-CA02` (solo informe) asignadas solo a `GRP-XDR-Lote-Riesgo` y con `bg-admin` excluida.
-- La validación Report-only documentada con What If y registros de inicio de sesión.
-- Las cuatro cuentas del lote remediadas, con su estado posterior, y `elena.vega` sin cambios.
-- La tabla de acciones por rol con las limitaciones observadas.
+- Las dos directivas creadas y limitadas al lote aprobado.
+- `XDR-LAB-CA01-Riesgo-Usuario-Alto` activada o mantenida en solo informe según el resultado aprobado.
+- `XDR-LAB-CA02-Riesgo-Inicio-Medio-Alto` validada y conservada en solo informe.
+- El estado posterior comprobado de Ana, Bruno, Carla y Diego.
+- Elena Vega sin cambios.
+- Una tabla de permisos observada para Security Administrator, Security Operator y Security Reader.
 
-<!-- Agregar captura del resultado esperado: ../images/p02-resultado.png -->
+## Continuidad del caso
 
-## Resumen
+Conserva en la bitácora:
 
-Durante esta práctica:
+- La hora exacta de activación de `XDR-LAB-CA01-Riesgo-Usuario-Alto`.
+- El resultado de cada cuenta remediada.
+- Las sesiones revocadas.
+- La acción de restablecimiento de contraseña, si fue aprobada.
+- El estado de Elena Vega.
+- La evidencia de Report-only y las limitaciones por rol.
 
-- Relacionaste las cuentas en riesgo con las evidencias de correo y dispositivo.
-- Validaste directivas basadas en riesgo en Report-only antes de activarlas.
-- Activaste una directiva de forma controlada y comprobaste su efecto real.
-- Remediaste un lote delimitado y distinguiste las acciones permitidas por rol.
+En la Práctica 3, revisa el buzón y las reglas de Carla. En la Práctica 5, utiliza la hora de activación y los estados posteriores como evidencia.
 
-**Continuidad del caso:** la cuenta `carla.rios` queda con sesiones revocadas, pero su buzón todavía tiene una regla de reenvío externo que investigarás en la Práctica 3.
+## Referencias
 
-## Solución de problemas frecuentes
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| What If no muestra la directiva para ana.mora | No se seleccionó el nivel de riesgo o el grupo está mal asignado | Indicar **Riesgo de usuario: Alto** en What If y revisar la asignación de la directiva. |
-| No aparece la opción Requerir cambio de contraseña | Los recursos de destino no son Todos los recursos o falta MFA | Seleccionar **Todos los recursos** y marcar también **Requerir autenticación multifactor**. |
-| `Connect-MgGraph` solicita consentimiento de administrador | Primera conexión con esos permisos en el tenant | Aceptar solo los permisos indicados o pedir al instructor que los consienta (Setup Guide, sección 5). |
-| `EntraIdSignInEvents` no existe | El tenant aún usa el nombre anterior de la tabla | Sustituir por `AADSignInEventsBeta`. |
-| El estado del riesgo no cambia de inmediato | Identity Protection actualiza el estado con unos minutos de retraso | Esperar 2 a 5 minutos y actualizar la vista. |
-
-## Recursos opcionales y referencias
-
-- [Directivas basadas en riesgo con acceso condicional](https://learn.microsoft.com/es-es/entra/id-protection/howto-identity-protection-configure-risk-policies)
-- [Modo Report-only del acceso condicional](https://learn.microsoft.com/es-es/entra/identity/conditional-access/concept-conditional-access-report-only)
-- [Herramienta What If](https://learn.microsoft.com/es-es/entra/identity/conditional-access/what-if-tool)
-- [Remediar riesgos y desbloquear usuarios](https://learn.microsoft.com/es-es/entra/id-protection/howto-identity-protection-remediate-unblock)
-- [Roles de Microsoft Entra en Identity Protection](https://learn.microsoft.com/es-es/entra/id-protection/overview-identity-protection#required-roles)
+- [Cómo simular riesgo en Entra ID Protection](https://learn.microsoft.com/es-es/entra/id-protection/howto-identity-protection-simulate-risk)
+- [Configurar directivas de riesgo](https://learn.microsoft.com/es-es/entra/id-protection/howto-identity-protection-configure-risk-policies)
+- [What If de acceso condicional](https://learn.microsoft.com/es-es/entra/identity/conditional-access/what-if-tool)
+- [Usuarios y detecciones de riesgo](https://learn.microsoft.com/es-es/entra/id-protection/overview-identity-protection)
+- [Confirmar usuarios comprometidos con Microsoft Graph](https://learn.microsoft.com/es-es/graph/api/riskyuser-confirmcompromised)
+- [Instalación de Microsoft Graph PowerShell](https://learn.microsoft.com/es-es/powershell/microsoftgraph/installation)
 
 ---
 
-[⬅ Anterior: Práctica 1](../Capitulo01/README.md) · [Inicio](../README.md) · [Siguiente: Práctica 3 ➡](../Capitulo03/README.md)
+[Anterior: Práctica 1](../Capitulo01/README.md) · [Inicio](../README.md) · [Siguiente: Práctica 3](../Capitulo03/README.md)

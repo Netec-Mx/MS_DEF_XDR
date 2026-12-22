@@ -1,149 +1,87 @@
-# Práctica 4. Investigación y contención en los dispositivos del caso
+# Práctica 4. Investigación y contención en los dispositivos
 
-**Módulo 4. Investigación avanzada y respuesta en dispositivos**
+## Objetivo
 
-## Objetivo de la práctica:
+Investigar XDR-WS01 con Advanced Hunting y Device Timeline. Usar Live Response, conservar evidencias y contener el dispositivo solo con aprobación. Diferenciar el resultado real de las acciones pendientes.
 
-Al finalizar la práctica, serás capaz de:
+## Duración estimada
 
-- Construir una cronología sustentada del dispositivo con KQL y Device Timeline.
-- Ejecutar comandos básicos y avanzados de Live Response y un script de la biblioteca.
-- Recopilar el paquete de investigación y verificar la contención del dispositivo.
-- Clasificar las alertas con evidencia y contrastar la respuesta manual con la protección automatizada de Defender Antivirus.
+72 minutos.
 
-**Objetivo del temario:** Producir una cronología sustentada, conservar resultados de comandos, script y paquete de investigación, justificar la clasificación de alertas y verificar la contención y las acciones de remediación disponibles.
+## Requisitos previos
 
-**Descripción:** Los equipos `XDR-WS01` y `XDR-WS02` presentan alertas relacionadas con el caso. En esta práctica correlacionarás KQL y Device Timeline con las evidencias previas para construir una cronología, ejecutarás comandos básicos y avanzados de Live Response y un script de biblioteca, recopilarás el paquete de investigación, aislarás el equipo comprometido y clasificarás las alertas con evidencia. También revisarás las acciones de remediación de Action Center y el análisis completo bajo demanda de Microsoft Defender Antivirus. Según el temario, desde el 1 de septiembre de 2026 AIR ya no es una experiencia independiente en Defender for Endpoint: sus capacidades están integradas en la protección predeterminada de Defender Antivirus, por lo que **no se iniciarán investigaciones AIR independientes**.
+- Microsoft Defender for Endpoint P2 activo.
+- XDR-WS01 incorporado y con sensor activo.
+- Live Response habilitado y permisos básicos o avanzados según la actividad.
+- Script `Get-XdrLabTriage.ps1` revisado por el instructor.
+- Artefactos benignos preparados en `C:\XdrLab`.
+- Evidencias de correo y URL registradas en la Práctica 3.
+- Permiso del instructor para aislar el dispositivo.
+- Opcional: XDR-WS02 incorporado si se usa la modalidad de dos dispositivos.
 
-## Objetivo Visual
+> Todas las acciones afectan un equipo de laboratorio. No aísles, elimines o ejecutes scripts en equipos productivos. Conserva el aislamiento hasta que el instructor apruebe su liberación.
 
-Actividades de la práctica y su duración:
+## Escenario
 
-```mermaid
-flowchart LR
-    I(["Inicio"])
-    I --> T1["Tarea 1<br/>Construir la cronología con KQL y Device Timeline<br/>⏱️ 18 min"]
-    T1 --> T2["Tarea 2<br/>Ejecutar comandos básicos y avanzados de Live Response<br/>⏱️ 15 min"]
-    T2 --> T3["Tarea 3<br/>Ejecutar un script de la biblioteca de Live Response<br/>⏱️ 10 min"]
-    T3 --> T4["Tarea 4<br/>Recopilar el paquete de investigación y aislar el equipo<br/>⏱️ 15 min"]
-    T4 --> T5["Tarea 5<br/>Clasificar las alertas y revisar la remediación disponible<br/>⏱️ 14 min"]
-    T5 --> F(["Cronología, evidencias y equipo contenido"])
-    classDef t fill:#e8f0fe,stroke:#1f4e79,color:#1f2a44
-    classDef f fill:#fff4ce,stroke:#b08900,color:#1f2a44
-    class T1,T2,T3,T4,T5 t
-    class F f
-```
+El equipo XDR-WS01 debe comprobar la telemetría relacionada con la campaña y los artefactos del caso. Debes reconstruir una cronología con evidencia. Si existe XDR-WS02, úsalo solo para comparar telemetría real; no inventes datos del segundo dispositivo.
 
-Secuencia de investigación y respuesta en XDR-WS01:
+## Actividades
 
-```mermaid
-flowchart TD
-    K["KQL<br/>procesos, archivos, tareas"] --> TL["Device Timeline<br/>cronología"]
-    TL --> LR["Live Response<br/>comandos básicos y avanzados"]
-    LR --> SC["Script de biblioteca<br/>Get-XdrLabTriage.ps1"]
-    SC --> PK["Paquete de investigación"]
-    PK --> IS["Aislamiento del dispositivo"]
-    IS --> AC["Action Center<br/>y análisis completo"]
-    AC --> CL["Clasificación de alertas<br/>con evidencia"]
-    style IS fill:#fff4ce,stroke:#b08900
-    style CL fill:#e8f0fe,stroke:#1f4e79
-```
+### Actividad 1. Construir la cronología
 
-## Duración aproximada:
+#### Paso a paso
 
-- 72 minutos.
-
-## Tabla de ayuda:
-
-Utiliza esta información durante el laboratorio.
-
-| Elemento | Valor |
-|---|---|
-| Portal de Microsoft Defender | [https://security.microsoft.com](https://security.microsoft.com) |
-| Centro de administración de Microsoft Entra | [https://entra.microsoft.com](https://entra.microsoft.com) |
-| Incidente del caso | `XDR-LAB · Caso Altavista` |
-| Cuenta del participante | `analista.xdr@[TENANT].onmicrosoft.com` (Security Administrator, Conditional Access Administrator, Exchange Administrator y User Administrator en el tenant de pruebas) |
-| Cuentas para comprobar roles | `operador.soc@[TENANT].onmicrosoft.com` (Security Operator) y `lector.soc@[TENANT].onmicrosoft.com` (Security Reader) |
-| Usuarios del caso | `ana.mora`, `bruno.diaz`, `carla.rios`, `diego.luna` (lote) y `elena.vega` (fuera del lote) |
-| Dispositivos del caso | `XDR-WS01` (usuaria ana.mora) y `XDR-WS02` (usuario bruno.diaz) |
-| Bitácora del caso | [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) |
-| Carpeta de artefactos en el equipo | `C:\XdrLab` (script `update.ps1` y tarea programada `XdrLabUpdater`) |
-| Script de biblioteca | `Get-XdrLabTriage.ps1` (modos `Revisar` y `Eliminar`) |
-| Live Response | Página del dispositivo > **⋯ > Iniciar sesión de respuesta en vivo** |
-| Carpeta local de evidencias | `C:\XdrCurso\P4` en tu equipo |
-
-> Sustituye `[TENANT]` por el nombre del tenant de pruebas que te asigne el instructor. Todos los usuarios, equipos, dominios y mensajes del caso son de laboratorio. No escribas contraseñas, claves ni tokens en la bitácora, en capturas ni en el chat del curso.
-
-## Entorno de laboratorio
-
-| Componente | Versión / licencia | Uso en la práctica | Fuente oficial |
-|---|---|---|---|
-| Microsoft Defender for Endpoint | Plan 2 | Device Timeline, Live Response, paquete de investigación, aislamiento | https://learn.microsoft.com/es-es/defender-endpoint/ |
-| Microsoft Defender Antivirus | Versión de plataforma y motor del dispositivo | Protección automatizada y análisis completo bajo demanda | https://learn.microsoft.com/es-es/defender-endpoint/microsoft-defender-antivirus-windows |
-| Microsoft Defender XDR (portal de Microsoft Defender) | Servicio en la nube (versión vigente) | Incidentes, Advanced Hunting, Action Center y respuesta coordinada | https://learn.microsoft.com/es-es/defender-xdr/microsoft-365-defender |
-| KQL en Advanced Hunting | Esquema vigente de Advanced Hunting | Correlación de correo, identidades y dispositivos | https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-overview |
-| Dispositivos Windows 11 de laboratorio | Windows 11 Enterprise 23H2 o posterior (por confirmar en el entorno) | Equipos XDR-WS01 y XDR-WS02 incorporados a Defender for Endpoint | https://learn.microsoft.com/es-es/defender-endpoint/minimum-requirements |
-| Microsoft 365 E5 | Licencia del tenant de pruebas | Licenciamiento de cuentas y servicios del taller | https://learn.microsoft.com/es-es/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-365-security-compliance-licensing-guidance |
-| Microsoft Edge o Google Chrome | Versión actual | Acceso a los portales | https://www.microsoft.com/es-es/edge |
-
-> Microsoft Defender XDR, Entra ID y Exchange Online son servicios en la nube que se actualizan continuamente: los nombres de menús y botones pueden variar ligeramente. Si una opción no aparece, regístralo en la bitácora como **no disponible en el tenant** y continúa con la alternativa indicada.
-
-## Recursos
-
-| Recurso | Descripción |
-|---|---|
-| [Get-XdrLabTriage.ps1](recursos/Get-XdrLabTriage.ps1) | Script para la biblioteca de Live Response: revisa y elimina los artefactos del caso. |
-| [consultas_p4.kql](recursos/consultas_p4.kql) | Consultas de procesos, archivos, tareas programadas y detecciones. |
-| [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) | Bitácora del caso (sección Práctica 4). |
-
-## Instrucciones
-
-### Tarea 1. Construir la cronología con KQL y Device Timeline (18 min)
-
-**Objetivo de la tarea:** Obtener una cronología del equipo comprometido sustentada en eventos.
-
-Paso 1. En Búsqueda avanzada, ejecutar la consulta de procesos (archivo [consultas_p4.kql](recursos/consultas_p4.kql)):
+1. Abre [Búsqueda avanzada](https://security.microsoft.com/v2/advanced-hunting).
+2. Ejecuta la consulta de procesos guardada en [consultas_p4.kql](recursos/consultas_p4.kql):
 
 ```kql
-// Práctica 4 · Procesos relevantes en los equipos del caso
 DeviceProcessEvents
-| where Timestamp > ago(7d)
-| where DeviceName startswith "xdr-ws"
-| where FileName in~ ("powershell.exe", "pwsh.exe", "schtasks.exe", "cmd.exe", "wscript.exe")
-| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
-          InitiatingProcessFileName, InitiatingProcessCommandLine
+| where Timestamp > ago(14d)
+| where DeviceName =~ "xdr-ws01"
+| where FileName in~ (
+    "powershell.exe",
+    "pwsh.exe",
+    "schtasks.exe",
+    "cmd.exe",
+    "wscript.exe"
+)
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
 | order by Timestamp asc
 ```
 
-Paso 2. Ejecutar la consulta de archivos, tareas programadas y detecciones:
+3. Ejecuta la consulta de archivos, tareas y detecciones incluida en [consultas_p4.kql](recursos/consultas_p4.kql).
+4. Confirma si XDR-WS01 obtuvo la URL de la campaña.
+5. Si XDR-WS02 existe, repite las consultas con ese nombre.
+6. Abre [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices).
+7. Selecciona XDR-WS01 y abre su **Escala de tiempo**.
+8. Busca el intervalo observado en KQL.
+9. Marca los eventos que confirmen:
+   - Ejecución de PowerShell.
+   - Archivo `C:\XdrLab\update.ps1`.
+   - Tarea `XdrLabUpdater`.
+   - Detecciones antivirus.
+   - Conexiones a la URL.
+10. Compara al menos seis eventos de KQL y Device Timeline.
+11. Registra la fuente y la hora exacta de cada evento.
 
-```kql
-// Práctica 4 · Archivos, tareas programadas y detecciones antivirus
-union
- (DeviceFileEvents | where Timestamp > ago(7d) and DeviceName startswith "xdr-ws"
-    | where FolderPath has_any (@"C:\XdrLab", @"C:\test-MDATP-test")
-    | project Timestamp, DeviceName, Evento = ActionType, Detalle = FolderPath),
- (DeviceEvents | where Timestamp > ago(7d) and DeviceName startswith "xdr-ws"
-    | where ActionType in ("ScheduledTaskCreated", "ScheduledTaskDeleted", "AntivirusDetection")
-    | project Timestamp, DeviceName, Evento = ActionType, Detalle = coalesce(FileName, tostring(AdditionalFields)))
-| order by Timestamp asc
-```
+**Verificación:** la cronología contiene al menos seis eventos reales o indica claramente cuáles no pudieron comprobarse.
 
-Paso 3. Identificar el equipo que se conectó a la URL de la campaña (Práctica 3) y los eventos posteriores: ejecución de PowerShell, creación de `C:\XdrLab\update.ps1`, creación de la tarea `XdrLabUpdater` y detecciones antivirus.
+### Actividad 2. Revisar la evidencia con Live Response
 
-Paso 4. Abrir **Activos > Dispositivos > XDR-WS01 > Escala de tiempo** (Timeline). Filtrar el intervalo de los eventos encontrados y localizar los mismos eventos. Marcarlos con la opción **Marcar evento** (flag) para conservarlos.
+#### Paso a paso
 
-Paso 5. Completar en la bitácora la **Cronología del dispositivo** con al menos seis eventos: hora, equipo, evento, proceso o archivo, fuente (KQL o Timeline) y relación con el correo o la identidad.
-
-> ✅ **Comprobación:** La cronología tiene al menos seis eventos sustentados y relacionados con las evidencias de correo e identidad.
-
-### Tarea 2. Ejecutar comandos básicos y avanzados de Live Response (15 min)
-
-**Objetivo de la tarea:** Obtener evidencias directamente del equipo mediante una sesión de Live Response.
-
-Paso 1. En la página de `XDR-WS01`, seleccionar **⋯ > Iniciar sesión de respuesta en vivo**. Esperar a que el estado sea **Conectado**.
-
-Paso 2. Ejecutar los comandos básicos y guardar la salida de cada uno (botón **Copiar** o **Descargar**):
+1. Abre [Inventario de dispositivos](https://security.microsoft.com/machines?category=all-devices).
+2. Selecciona XDR-WS01.
+3. Selecciona **Iniciar sesión de respuesta en vivo**.
+4. Espera el estado **Conectado**.
+5. Ejecuta comandos básicos:
 
 ```text
 help
@@ -155,9 +93,8 @@ dir C:\XdrLab
 fileinfo C:\XdrLab\update.ps1
 ```
 
-Si la salida de `processes` es muy extensa, usar `processes -name powershell.exe`.
-
-Paso 3. Ejecutar los comandos avanzados:
+6. Usa `processes -name powershell.exe` si la salida de procesos es demasiado extensa.
+7. Si tienes permisos avanzados, ejecuta:
 
 ```text
 findfile update.ps1
@@ -165,29 +102,30 @@ getfile C:\XdrLab\update.ps1
 analyze file C:\XdrLab\update.ps1
 ```
 
-`getfile` descarga el archivo a tu equipo; `analyze` lo envía a análisis en la nube. Espera el resultado antes de continuar.
+8. Guarda las salidas en `C:\XdrCurso\P4` o en el lugar autorizado por el instructor.
+9. Registra los procesos, conexiones y tareas relacionados con el caso.
+10. Cierra la sesión al terminar.
 
-Paso 4. Guardar las salidas en `C:\XdrCurso\P4` y anotar en la bitácora los hallazgos: proceso, conexión o tarea relacionados con el caso.
+**Verificación:** las salidas básicas están guardadas y los resultados avanzados están marcados como ejecutados o no disponibles.
 
-> ✅ **Comprobación:** Las salidas de los comandos básicos y avanzados están guardadas y la bitácora resume los hallazgos.
+### Actividad 3. Ejecutar el script de biblioteca
 
-### Tarea 3. Ejecutar un script de la biblioteca de Live Response (10 min)
+#### Paso a paso
 
-**Objetivo de la tarea:** Revisar y eliminar los artefactos del caso con un script controlado.
-
-Paso 1. Descargar [Get-XdrLabTriage.ps1](recursos/Get-XdrLabTriage.ps1) y revisar su contenido antes de cargarlo.
-
-Paso 2. En la sesión de Live Response, seleccionar **Cargar archivo en la biblioteca** (Upload file to library), elegir el script, escribir la descripción `XDR-LAB triage` y confirmar. Ejecutar `library` para comprobar que aparece.
-
-Paso 3. Ejecutar el script en modo de revisión:
+1. Abre y revisa [Get-XdrLabTriage.ps1](recursos/Get-XdrLabTriage.ps1).
+2. Confirma que el script solo consulta el caso y elimina `XdrLabUpdater` en modo `Eliminar`.
+3. Carga el script en la biblioteca con una cuenta que tenga **Manage security settings**. Si el operador no tiene ese permiso temporal, usa la página **Library management** con una cuenta autorizada y no amplíes los permisos del operador solo para cargar el archivo.
+4. Añade la descripción `XDR-LAB triage`.
+5. Ejecuta `library` y confirma que el archivo aparece.
+6. Ejecuta primero el modo de revisión:
 
 ```text
 run Get-XdrLabTriage.ps1 -parameters "-Modo Revisar"
 ```
 
-El script muestra la tarea programada, el archivo, su hash SHA-256 y las conexiones de PowerShell. No modifica nada en este modo.
-
-Paso 4. Ejecutar el script en modo de eliminación y comprobar el resultado:
+7. Registra la tarea, el archivo, el hash SHA-256 y las conexiones observadas.
+8. Solicita aprobación antes de ejecutar el modo de eliminación.
+9. Si se aprobó, ejecuta:
 
 ```text
 run Get-XdrLabTriage.ps1 -parameters "-Modo Eliminar"
@@ -195,79 +133,104 @@ scheduledtasks
 dir C:\XdrLab
 ```
 
-La tarea `XdrLabUpdater` ya no debe aparecer. El archivo `update.ps1` se conserva para el paquete de investigación.
+10. Confirma que `XdrLabUpdater` desaparece.
+11. Conserva `update.ps1` y los registros como evidencia.
 
-> ✅ **Comprobación:** La tarea XdrLabUpdater ya no existe en el equipo y la salida del script está guardada.
+**Verificación:** el script fue ejecutado en revisión y, solo si se aprobó, eliminó la tarea sin afectar otros artefactos.
 
-### Tarea 4. Recopilar el paquete de investigación y aislar el equipo (15 min)
+### Actividad 4. Recopilar evidencias
 
-**Objetivo de la tarea:** Conservar el paquete de investigación y contener el dispositivo verificando su estado.
+#### Paso a paso
 
-Paso 1. Cerrar la sesión de Live Response. En la página de `XDR-WS01`, seleccionar **⋯ > Recopilar paquete de investigación**, escribir el comentario `XDR-LAB Caso Altavista` y confirmar.
+1. Cierra la sesión de Live Response.
+2. En la página de XDR-WS01, selecciona **Recopilar paquete de investigación**.
+3. Escribe el comentario `XDR-LAB Caso Altavista`.
+4. Confirma la acción.
+5. Abre [Centro de actividades](https://security.microsoft.com/action-center).
+6. Revisa **Historial** y espera que la acción termine.
+7. Descarga el paquete `.zip` en `C:\XdrCurso\P4`.
+8. Abre el paquete y revisa:
+   - Processes.
+   - Scheduled tasks.
+   - Network connections.
+   - Autoruns.
+9. Registra un hallazgo de cada carpeta en la bitácora.
+10. Si el paquete no aparece, registra el estado pendiente y vuelve a comprobarlo.
 
-Paso 2. Seleccionar **Aislar dispositivo**, elegir aislamiento **Completo**, escribir el comentario `XDR-LAB contención` y confirmar.
+**Verificación:** el archivo está descargado y tiene evidencias identificables, o el estado pendiente está documentado.
 
-Paso 3. Abrir **Centro de actividades > Historial** y comprobar que ambas acciones aparecen como **Completadas**. Descargar el paquete de investigación (archivo `.zip`) a `C:\XdrCurso\P4`.
+### Actividad 5. Contener el dispositivo
 
-Paso 4. Abrir el paquete y revisar las carpetas **Processes**, **Scheduled tasks**, **Network connections** y **Autoruns**. Anotar en la bitácora un hallazgo de cada carpeta.
+#### Paso a paso
 
-Paso 5. Comprobar la contención: en la página del dispositivo debe aparecer el estado **Aislado**. Si el instructor lo permite, abrir una sesión remota en `XDR-WS01` y comprobar que no hay acceso a Internet. Iniciar una nueva sesión de Live Response para confirmar que sigue disponible durante el aislamiento.
+1. Confirma con el instructor que XDR-WS01 debe aislarse.
+2. En la página del dispositivo, selecciona **Aislar dispositivo**.
+3. Elige aislamiento **Completo** solo si está permitido.
+4. Escribe `XDR-LAB contención` como comentario.
+5. Confirma la acción.
+6. Abre [Centro de actividades](https://security.microsoft.com/action-center).
+7. Comprueba el estado de aislamiento en el historial.
+8. Registra el identificador de la acción.
+9. Confirma en la página del dispositivo que el estado muestra **Aislado**.
+10. Inicia una sesión de Live Response y confirma si el portal sigue comunicándose con el equipo.
+11. No uses el aislamiento para ocultar una falla del sensor.
 
-> ✅ **Comprobación:** El paquete está descargado, el equipo aparece Aislado y Live Response sigue disponible.
+**Verificación:** el estado aislado está comprobado o la acción permanece pendiente.
 
-### Tarea 5. Clasificar las alertas y revisar la remediación disponible (14 min)
+### Actividad 6. Clasificar las alertas
 
-**Objetivo de la tarea:** Clasificar cada alerta del dispositivo con evidencia y contrastar la respuesta manual con la protección automatizada.
+#### Paso a paso
 
-Paso 1. En **Centro de actividades > Historial**, filtrar por `XDR-WS01` y `XDR-WS02` y revisar las acciones automáticas de Defender Antivirus (por ejemplo, archivo puesto en cuarentena). Anotar cuáles fueron automáticas y cuáles manuales.
+1. Abre las alertas del incidente relacionadas con XDR-WS01.
+2. Si existe XDR-WS02, revisa sus alertas por separado.
+3. Selecciona **Administrar alerta**.
+4. Clasifica únicamente según la evidencia:
+   - **Verdadero positivo** para la actividad identificada como maliciosa.
+   - **Prueba de seguridad** para EICAR u otras pruebas autorizadas.
+   - **Actividad esperada** para artefactos benignos del laboratorio.
+   - **Informativa** si no hay evidencia suficiente.
+5. Escribe una determinación breve.
+6. Cita la cronología o el paquete como evidencia.
+7. Completa la tabla de alertas de la bitácora.
+8. Revisa el análisis automático de Defender Antivirus en el historial de protección local.
+9. Si se solicita un análisis completo, usa el dispositivo preparado y registra su estado.
 
-Paso 2. En `XDR-WS02`, seleccionar **⋯ > Ejecutar análisis antivirus > Completo** y escribir el comentario `XDR-LAB análisis bajo demanda`. Comprobar el estado de la acción en Action Center (puede tardar más que la práctica; registrar el estado observado).
+**Verificación:** todas las alertas tienen clasificación, determinación y evidencia o una limitación explícita.
 
-Paso 3. Abrir cada alerta del incidente relacionada con los dispositivos y seleccionar **Administrar alerta**. Clasificar con la evidencia de la cronología: **Verdadero positivo** (con su determinación, por ejemplo *Actividad de varias fases*) para la actividad del caso, o **Informativa, actividad esperada > Prueba de seguridad** para la prueba de detección del sensor. Escribir en el comentario la evidencia que justifica la clasificación.
-
-Paso 4. Completar en la bitácora la tabla **Alertas de dispositivo**: alerta, clasificación, determinación, evidencia y acción de remediación (automática, manual o pendiente).
-
-> ✅ **Comprobación:** Todas las alertas de dispositivo están clasificadas con un comentario que cita la evidencia.
-
-### Resultado esperado
+## Resultado esperado
 
 Al finalizar la práctica deberás contar con:
 
-- La cronología de `XDR-WS01` con al menos seis eventos sustentados.
-- Las salidas de Live Response, del script de biblioteca y el paquete de investigación guardados en `C:\XdrCurso\P4`.
-- La tarea `XdrLabUpdater` eliminada y `XDR-WS01` aislado.
-- Las alertas de dispositivo clasificadas con evidencia y el análisis completo de `XDR-WS02` solicitado.
+- Una cronología sostenida por KQL y Device Timeline.
+- Las salidas de Live Response guardadas.
+- Un paquete de investigación descargado o pendiente comprobado.
+- `XdrLabUpdater` eliminado si el instructor aprobó la acción.
+- XDR-WS01 aislado si la contención fue aprobada y comprobada.
+- Las alertas clasificadas con evidencia.
+- XDR-WS02 investigado solo si existe en el laboratorio.
 
-<!-- Agregar captura del resultado esperado: ../images/p04-resultado.png -->
+## Continuidad del caso
 
-## Resumen
+Conserva en la bitácora:
 
-Durante esta práctica:
+- Hora exacta de los eventos.
+- Identificadores del paquete y del aislamiento.
+- Resultados del script de Live Response.
+- Estado de XDR-WS01.
+- Estado de XDR-WS02, si existe.
+- Alertas clasificadas.
+- Evidencia necesaria para decidir la liberación en la Práctica 5.
 
-- Construiste una cronología con KQL y Device Timeline relacionada con el correo y la identidad.
-- Usaste Live Response con comandos básicos, avanzados y un script de biblioteca.
-- Recopilaste el paquete de investigación y contuviste el equipo comprometido.
-- Clasificaste alertas con evidencia y distinguiste la remediación automática de la manual.
-
-**Continuidad del caso:** `XDR-WS01` queda aislado; en la Práctica 5 decidirás si se libera, según la comprobación final del caso.
-
-## Solución de problemas frecuentes
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| La sesión de Live Response no conecta | Live Response no está habilitado o el equipo está apagado | Comprobar **Configuración > Puntos de conexión > Características avanzadas > Live Response** y que el equipo esté encendido. |
-| `run` indica que el script no está firmado | La ejecución de scripts sin firmar está deshabilitada | El instructor debe habilitar **Live Response unsigned script execution** (Setup Guide, sección 4). |
-| El paquete de investigación tarda en generarse | El paquete se genera en el equipo y se carga en la nube | Continuar con la tarea siguiente y descargarlo después desde Action Center. |
-| No se puede aislar el dispositivo | La cuenta no tiene el permiso de respuesta o el equipo ya está aislado | Revisar la página del dispositivo y los roles con el instructor. |
-
-## Recursos opcionales y referencias
+## Referencias
 
 - [Escala de tiempo del dispositivo](https://learn.microsoft.com/es-es/defender-endpoint/device-timeline-event-flag)
-- [Investigar entidades en dispositivos con Live Response](https://learn.microsoft.com/es-es/defender-endpoint/live-response)
+- [Live Response](https://learn.microsoft.com/es-es/defender-endpoint/live-response)
 - [Acciones de respuesta en dispositivos](https://learn.microsoft.com/es-es/defender-endpoint/respond-machine-alerts)
+- [Recopilar paquete de investigación](https://learn.microsoft.com/es-es/defender-endpoint/respond-machine-alerts#collect-investigation-package-from-dev)
+- [Aislar dispositivos](https://learn.microsoft.com/es-es/defender-endpoint/isolate-machine)
 - [Centro de actividades](https://learn.microsoft.com/es-es/defender-xdr/m365d-action-center)
 - [Clasificar alertas](https://learn.microsoft.com/es-es/defender-xdr/investigate-alerts)
 
 ---
 
-[⬅ Anterior: Práctica 3](../Capitulo03/README.md) · [Inicio](../README.md) · [Siguiente: Práctica 5 ➡](../Capitulo05/README.md)
+[Anterior: Práctica 3](../Capitulo03/README.md) · [Inicio](../README.md) · [Siguiente: Práctica 5](../Capitulo05/README.md)

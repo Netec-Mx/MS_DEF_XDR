@@ -1,253 +1,245 @@
-# Práctica 5. Investigación, contención y remediación integral guiada del mismo caso
+# Práctica 5. Remediación integral y cierre del caso
 
-**Módulo 5. Remediación y respuesta integrada con Defender XDR**
+## Objetivo
 
-## Objetivo de la práctica:
+Consolidar las evidencias de identidad, correo y dispositivos. Investigar los asuntos pendientes y coordinar las acciones aprobadas. Distinguir claramente lo ejecutado, lo comprobado y lo pendiente antes de cerrar el incidente.
 
-Al finalizar la práctica, serás capaz de:
+## Duración estimada
 
-- Consolidar las relaciones entre identidades, correo y dispositivos del incidente.
-- Investigar los asuntos pendientes del caso con Advanced Hunting.
-- Coordinar las decisiones de contención y remediación pendientes.
-- Verificar los resultados por superficie sin confundir acciones realizadas con resolución comprobada.
+72 minutos.
 
-**Objetivo del temario:** Demostrar una respuesta integral trazable que reutilice las evidencias y configuraciones anteriores y diferencie remediación comprobada de acciones o resultados pendientes.
+## Requisitos previos
 
-**Descripción:** Con la orientación del instructor, consolidarás los resultados de las prácticas 1 a 4, investigarás los asuntos pendientes, coordinarás las acciones de contención y remediación que falten y comprobarás el estado posterior por superficie: identidad, correo y dispositivo. El objetivo no es cerrar el incidente a cualquier costo, sino sostener con evidencia qué resultados se consiguieron y qué limitaciones siguen abiertas.
+- Bitácora completada con los resultados de las prácticas 1 a 4.
+- Evidencias de identidad, correo y dispositivo disponibles.
+- Permisos de los productos utilizados en las prácticas anteriores.
+- Aprobación del instructor para las acciones finales.
+- [Informe_Final_Caso.md](recursos/Informe_Final_Caso.md) disponible.
 
-## Objetivo Visual
+> No cierres el incidente solo porque se ejecutaron acciones. Resuelve el caso únicamente si existe evidencia verificable en las tres superficies o si el instructor acepta formalmente las limitaciones.
 
-Actividades de la práctica y su duración:
+## Escenario
 
-```mermaid
-flowchart LR
-    I(["Inicio"])
-    I --> T1["Tarea 1<br/>Consolidar las evidencias del caso<br/>⏱️ 12 min"]
-    T1 --> T2["Tarea 2<br/>Investigar los asuntos pendientes<br/>⏱️ 15 min"]
-    T2 --> T3["Tarea 3<br/>Coordinar la contención y remediación pendientes<br/>⏱️ 15 min"]
-    T3 --> T4["Tarea 4<br/>Verificar el estado posterior por superficie<br/>⏱️ 18 min"]
-    T4 --> T5["Tarea 5<br/>Cerrar o mantener el incidente y entregar el informe<br/>⏱️ 12 min"]
-    T5 --> F(["Informe final con estado comprobado y pendientes"])
-    classDef t fill:#e8f0fe,stroke:#1f4e79,color:#1f2a44
-    classDef f fill:#fff4ce,stroke:#b08900,color:#1f2a44
-    class T1,T2,T3,T4,T5 t
-    class F f
-```
+El caso Altavista alcanza su consolidación. Debes verificar qué remediaciones tuvieron efecto y cuáles siguen pendientes. El resultado final debe reflejar el estado real, aunque el incidente no pueda resolverse por completo.
 
-Respuesta integral del caso:
+## Actividades
 
-```mermaid
-flowchart LR
-    B["Bitácora<br/>prácticas 1 a 4"] --> C["Consolidación<br/>identidad, correo, dispositivo"]
-    C --> P["Asuntos pendientes<br/>Advanced Hunting"]
-    P --> D["Decisiones de contención<br/>y remediación"]
-    D --> V1["Identidad<br/>riesgo, CA, sesiones"]
-    D --> V2["Correo<br/>purga, excepciones, reenvío"]
-    D --> V3["Dispositivo<br/>tarea, análisis, aislamiento"]
-    V1 --> I["Informe final<br/>comprobado y pendiente"]
-    V2 --> I
-    V3 --> I
-    style D fill:#fff4ce,stroke:#b08900
-    style I fill:#e8f0fe,stroke:#1f4e79
-```
+### Actividad 1. Consolidar las evidencias
 
-## Duración aproximada:
+#### Paso a paso
 
-- 72 minutos.
+1. Abre la [bitácora del caso](../Capitulo01/recursos/Bitacora_Caso_XDR.md).
+2. Abre [Informe_Final_Caso.md](recursos/Informe_Final_Caso.md).
+3. Copia a la tabla de relaciones las cuentas, correos, clics y dispositivos confirmados.
+4. Abre [Incidentes de Microsoft Defender](https://security.microsoft.com/incidents).
+5. Busca `XDR-LAB · Caso Altavista`.
+6. Revisa **Evidencia y respuesta** y determina el estado observado de cada entidad.
+7. Registra como pendiente cualquier estado que no aparezca o no pueda comprobarse.
+8. Identifica al menos tres asuntos que requieren investigación final:
+   - Conexiones posteriores a la URL.
+   - Reenvío externo previo.
+   - Estado final de las políticas de riesgo.
+   - Estado de XDR-WS01.
+   - Estado de XDR-WS02, si existe.
 
-## Tabla de ayuda:
+**Verificación:** el informe contiene relaciones comprobadas y asuntos pendientes explícitos.
 
-Utiliza esta información durante el laboratorio.
+### Actividad 2. Investigar los asuntos pendientes
 
-| Elemento | Valor |
-|---|---|
-| Portal de Microsoft Defender | [https://security.microsoft.com](https://security.microsoft.com) |
-| Centro de administración de Microsoft Entra | [https://entra.microsoft.com](https://entra.microsoft.com) |
-| Incidente del caso | `XDR-LAB · Caso Altavista` |
-| Cuenta del participante | `analista.xdr@[TENANT].onmicrosoft.com` (Security Administrator, Conditional Access Administrator, Exchange Administrator y User Administrator en el tenant de pruebas) |
-| Cuentas para comprobar roles | `operador.soc@[TENANT].onmicrosoft.com` (Security Operator) y `lector.soc@[TENANT].onmicrosoft.com` (Security Reader) |
-| Usuarios del caso | `ana.mora`, `bruno.diaz`, `carla.rios`, `diego.luna` (lote) y `elena.vega` (fuera del lote) |
-| Dispositivos del caso | `XDR-WS01` (usuaria ana.mora) y `XDR-WS02` (usuario bruno.diaz) |
-| Bitácora del caso | [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) |
-| Hora de activación de CA01 | La registrada en la bitácora en la Práctica 2 |
-| Indicador que crearás | Dominio de la URL de la campaña (acción **Bloquear**) |
-| Plantilla del informe | [Informe_Final_Caso.md](recursos/Informe_Final_Caso.md) |
+#### Paso a paso
 
-> Sustituye `[TENANT]` por el nombre del tenant de pruebas que te asigne el instructor. Todos los usuarios, equipos, dominios y mensajes del caso son de laboratorio. No escribas contraseñas, claves ni tokens en la bitácora, en capturas ni en el chat del curso.
-
-## Entorno de laboratorio
-
-| Componente | Versión / licencia | Uso en la práctica | Fuente oficial |
-|---|---|---|---|
-| Microsoft Defender XDR (portal de Microsoft Defender) | Servicio en la nube (versión vigente) | Incidentes, Advanced Hunting, Action Center y respuesta coordinada | https://learn.microsoft.com/es-es/defender-xdr/microsoft-365-defender |
-| Microsoft Defender for Endpoint | Plan 2 | Device Timeline, Live Response, paquete de investigación, aislamiento | https://learn.microsoft.com/es-es/defender-endpoint/ |
-| Microsoft Defender for Office 365 | Plan 2 | Threat Explorer, purga de mensajes y políticas de protección | https://learn.microsoft.com/es-es/defender-office-365/ |
-| Microsoft Entra ID P2 | Identity Protection y acceso condicional | Usuarios en riesgo y directivas basadas en riesgo | https://learn.microsoft.com/es-es/entra/id-protection/ |
-| KQL en Advanced Hunting | Esquema vigente de Advanced Hunting | Correlación de correo, identidades y dispositivos | https://learn.microsoft.com/es-es/defender-xdr/advanced-hunting-overview |
-| Microsoft 365 E5 | Licencia del tenant de pruebas | Licenciamiento de cuentas y servicios del taller | https://learn.microsoft.com/es-es/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-365-security-compliance-licensing-guidance |
-| Microsoft Edge o Google Chrome | Versión actual | Acceso a los portales | https://www.microsoft.com/es-es/edge |
-
-> Microsoft Defender XDR, Entra ID y Exchange Online son servicios en la nube que se actualizan continuamente: los nombres de menús y botones pueden variar ligeramente. Si una opción no aparece, regístralo en la bitácora como **no disponible en el tenant** y continúa con la alternativa indicada.
-
-## Recursos
-
-| Recurso | Descripción |
-|---|---|
-| [Informe_Final_Caso.md](recursos/Informe_Final_Caso.md) | Plantilla del informe final por superficie. |
-| [consultas_p5.kql](recursos/consultas_p5.kql) | Consulta de comprobación posterior por superficie. |
-| [Bitacora_Caso_XDR.md](../Capitulo01/recursos/Bitacora_Caso_XDR.md) | Bitácora del caso con los resultados de las prácticas 1 a 4. |
-
-## Instrucciones
-
-### Tarea 1. Consolidar las evidencias del caso (12 min)
-
-**Objetivo de la tarea:** Tener en una sola vista las relaciones entre identidades, correo y dispositivos y la lista de asuntos pendientes.
-
-Paso 1. Abrir la bitácora y la plantilla [Informe_Final_Caso.md](recursos/Informe_Final_Caso.md). Copiar a la plantilla, por superficie, las acciones ejecutadas en las prácticas 2, 3 y 4.
-
-Paso 2. Abrir el incidente `XDR-LAB · Caso Altavista` y revisar la pestaña **Evidencia y respuesta**: comprobar que cada entidad tiene un estado de corrección (por ejemplo, *Corregido*, *Pendiente* o *Sin acción*).
-
-Paso 3. Completar en el informe la tabla **Relaciones del caso**: para cada cuenta del lote, el mensaje que recibió, si hizo clic, el equipo que usa y las alertas asociadas.
-
-Paso 4. Listar en el informe los **asuntos pendientes** (al menos tres). Ejemplos: si `XDR-WS02` también se conectó a la URL, si el reenvío de `carla.rios` envió mensajes antes de eliminarse, si `XDR-LAB-CA02` sigue en Report-only.
-
-> ✅ **Comprobación:** El informe contiene las relaciones del caso y al menos tres asuntos pendientes.
-
-### Tarea 2. Investigar los asuntos pendientes (15 min)
-
-**Objetivo de la tarea:** Responder con evidencia cada asunto pendiente.
-
-Paso 1. Comprobar si otros dispositivos o usuarios contactaron la URL de la campaña después de la purga (sustituir `[DOMINIO-URL]` por el dominio de la URL registrado en la Práctica 3):
+1. Ejecuta la consulta para revisar URL y conexiones posteriores:
 
 ```kql
 union UrlClickEvents, DeviceNetworkEvents
-| where Timestamp > ago(7d)
-| where Url has "[DOMINIO-URL]" or RemoteUrl has "[DOMINIO-URL]"
-| project Timestamp, AccountUpn, DeviceName, ActionType, Url, RemoteUrl
+| where Timestamp > ago(14d)
+| extend UrlHost = tolower(tostring(parse_url(Url).Host)),
+         RemoteHost = tolower(tostring(parse_url(
+             iif(RemoteUrl startswith "http", RemoteUrl, strcat("https://", RemoteUrl))
+         ).Host))
+| where UrlHost =~ "[DOMINIO-URL]" or RemoteHost =~ "[DOMINIO-URL]"
+| project
+    Timestamp,
+    AccountUpn,
+    DeviceName,
+    ActionType,
+    Url,
+    RemoteUrl
 | order by Timestamp desc
 ```
 
-Paso 2. Comprobar en Exchange Online si se reenviaron mensajes de `carla.rios` al exterior antes de eliminar la regla:
+2. Sustituye `[DOMINIO-URL]` por el nombre de host exacto de la URL registrada en la Práctica 3, sin esquema ni ruta.
+3. En Exchange Online, revisa mensajes externos enviados antes de retirar la regla de Carla:
 
 ```powershell
-Get-MessageTraceV2 -SenderAddress carla.rios@[TENANT].onmicrosoft.com -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) |
-    Where-Object { $_.RecipientAddress -notlike "*@[TENANT].onmicrosoft.com" } |
-    Format-Table Received, RecipientAddress, Subject, Status
+Get-MessageTraceV2 `
+    -SenderAddress "carla.rios@[TENANT].onmicrosoft.com" `
+    -StartDate (Get-Date).AddDays(-7) `
+    -EndDate (Get-Date) |
+Where-Object { $_.RecipientAddress -notlike "*@[TENANT].onmicrosoft.com" } |
+Format-Table Received, RecipientAddress, Subject, Status
 ```
 
-Si `Get-MessageTraceV2` no está disponible, usar el **Seguimiento de mensajes** del Centro de administración de Exchange.
+4. Si el cmdlet no está disponible, abre [Seguimiento de mensajes](https://admin.exchange.microsoft.com/#/messagetrace).
+5. Abre [Registros de inicio de sesión](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/SignIns).
+6. Revisa desde la hora registrada en la Práctica 2 los intentos de las cuentas del lote.
+7. Registra cada respuesta y evidencia en el informe.
 
-Paso 3. En Entra, revisar **Registros de inicio de sesión** de las cuentas del lote desde la hora de activación de `XDR-LAB-CA01`. Anotar si hubo intentos bloqueados o desafíos de MFA.
+**Verificación:** cada asunto pendiente tiene una fuente, una respuesta y una evidencia o limitación.
 
-Paso 4. Registrar en el informe la respuesta y la evidencia de cada asunto pendiente.
+### Actividad 3. Ejecutar las remediaciones pendientes aprobadas
 
-> ✅ **Comprobación:** Cada asunto pendiente tiene una respuesta y una evidencia en el informe.
+#### Paso a paso
 
-### Tarea 3. Coordinar la contención y remediación pendientes (15 min)
+1. Presenta al instructor las acciones propuestas.
+2. Espera una aprobación explícita por cada superficie.
+3. Solo si se aprobó correo:
+   - Abre [Permitir o bloquear dominios y URL](https://security.microsoft.com/tenantAllowBlockList).
+   - Agrega bloqueos específicos para el dominio remitente y la URL.
+   - Usa una caducidad definida por el instructor.
+   - Escribe `XDR-LAB Caso Altavista` como nota.
+4. Solo si se aprobó el bloqueo de dispositivos:
+   - Abre [Indicadores de red](https://security.microsoft.com/securitysettings/endpoints/indicators).
+   - Crea un indicador para el dominio exacto.
+   - Selecciona **Bloquear**.
+   - Limita el ámbito al grupo de laboratorio indicado por el instructor.
+5. Solo si se aprobó liberar el dispositivo:
+   - Comprueba que el análisis completo terminó sin amenazas.
+   - Comprueba que `XdrLabUpdater` ya no existe.
+   - Selecciona **Liberar del aislamiento** en XDR-WS01.
+   - Escribe `XDR-LAB liberación tras verificación`.
+6. Si una condición no se cumple, conserva el aislamiento y regístralo como pendiente.
+7. Solo si el instructor confirmó el restablecimiento de Ana:
+   - Habilita la cuenta en [Usuarios de Entra](https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers).
+   - Entrega las credenciales por el canal autorizado.
+8. Registra el identificador o la configuración de cada acción en el informe.
 
-**Objetivo de la tarea:** Ejecutar las acciones que faltan, con el visto bueno del instructor.
+**Verificación:** las acciones aprobadas aparecen en el portal y las no ejecutadas tienen una razón documentada.
 
-Paso 1. Presentar al instructor la lista de acciones propuestas, ordenadas por superficie, y esperar su visto bueno antes de ejecutarlas.
+### Actividad 4. Comprobar el estado posterior
 
-Paso 2. Correo: en **Directivas de amenazas > Listas de permitidos y bloqueados del inquilino**, crear una entrada **Bloquear** para el dominio remitente `[TENANT-EXT].onmicrosoft.com` y otra para la URL de la campaña, con una caducidad de 30 días y la nota `XDR-LAB Caso Altavista`.
+#### Paso a paso
 
-Paso 3. Dispositivo: en **Configuración > Puntos de conexión > Indicadores > Direcciones URL o dominios**, crear un indicador para `[DOMINIO-URL]` con acción **Bloquear ejecución**, título `XDR-LAB campaña nómina` y ámbito **Todos los dispositivos** (o el grupo de laboratorio indicado por el instructor).
-
-Paso 4. Dispositivo: si el análisis completo de `XDR-WS02` terminó sin amenazas y la tarea `XdrLabUpdater` ya no existe en `XDR-WS01`, seleccionar en `XDR-WS01` **Liberar del aislamiento** con el comentario `XDR-LAB liberación tras verificación`. Si alguna condición no se cumple, **mantener el aislamiento** y registrarlo como pendiente.
-
-Paso 5. Identidad: si el instructor confirma el cambio de contraseña de `ana.mora`, volver a habilitar la cuenta en Entra (**Usuarios > ana.mora > Editar propiedades > Cuenta habilitada**). Si no, mantenerla bloqueada.
-
-> ✅ **Comprobación:** Las acciones aprobadas aparecen en Action Center o en la configuración correspondiente y las no ejecutadas están justificadas.
-
-### Tarea 4. Verificar el estado posterior por superficie (18 min)
-
-**Objetivo de la tarea:** Comprobar con evidencia el resultado efectivo de cada acción.
-
-Paso 1. Ejecutar la consulta de comprobación posterior (archivo [consultas_p5.kql](recursos/consultas_p5.kql)). Ajustar `Corte` a la hora en que terminaste la Tarea 3:
+1. Ejecuta la consulta guardada en [consultas_p5.kql](recursos/consultas_p5.kql):
 
 ```kql
-// Práctica 5 · Comprobación posterior por superficie (ejecutar tras la remediación)
-let Usuarios = dynamic(["ana.mora", "bruno.diaz", "carla.rios", "diego.luna"]);
-let Corte = ago(2h);   // ajusta al momento en que terminaste la contención
-union
- (EntraIdSignInEvents | where Timestamp > Corte and AccountUpn has_any (Usuarios)
-    | summarize Valor = strcat(count(), " inicios; fallidos: ", countif(ErrorCode != 0)) by Objeto = AccountUpn
-    | extend Superficie = "Identidad"),
- (EmailEvents | where Timestamp > Corte and Subject has "Actualización de nómina"
-    | summarize Valor = strcat(count(), " mensajes nuevos de la campaña") by Objeto = SenderFromAddress
-    | extend Superficie = "Correo"),
- (DeviceEvents | where Timestamp > Corte and DeviceName startswith "xdr-ws"
+let Usuarios = dynamic([
+    "ana.mora@[TENANT].onmicrosoft.com",
+    "bruno.diaz@[TENANT].onmicrosoft.com",
+    "carla.rios@[TENANT].onmicrosoft.com",
+    "diego.luna@[TENANT].onmicrosoft.com",
+    "elena.vega@[TENANT].onmicrosoft.com"
+]);
+let Dispositivos = dynamic(["xdr-ws01"]); // Añade xdr-ws02 solo si se preparó
+let Corte = todatetime("2026-12-21T00:00:00Z"); // Sustituye por la hora UTC real de fin de la actividad 3
+let BaseUsuarios =
+    print lista = Usuarios
+    | mv-expand Objeto = lista to typeof(string)
+    | project Objeto;
+let IdentidadEventos =
+    EntraIdSignInEvents
+    | where Timestamp > Corte and AccountUpn in~ (Usuarios)
+    | summarize Inicios = count(), Fallidos = countif(ErrorCode != 0) by Objeto = AccountUpn;
+let Identidad =
+    BaseUsuarios
+    | join kind=leftouter IdentidadEventos on Objeto
+    | project Superficie = "Identidad", Objeto,
+              Resultado = strcat("inicios=", tostring(coalesce(Inicios, tolong(0))),
+                                 "; fallidos=", tostring(coalesce(Fallidos, tolong(0))));
+let CorreoEventos =
+    EmailEvents
+    | where Timestamp > Corte and Subject contains "Actualización de nómina"
+    | where RecipientEmailAddress in~ (Usuarios)
+    | summarize Mensajes = count() by Objeto = RecipientEmailAddress;
+let Correo =
+    BaseUsuarios
+    | join kind=leftouter CorreoEventos on Objeto
+    | project Superficie = "Correo", Objeto,
+              Resultado = strcat("mensajes de campaña=", tostring(coalesce(Mensajes, tolong(0))));
+let BaseDispositivos =
+    print lista = Dispositivos
+    | mv-expand Objeto = lista to typeof(string)
+    | project Objeto;
+let DispositivoEventos =
+    DeviceEvents
+    | where Timestamp > Corte
+    | extend NombreCorto = tolower(tostring(split(DeviceName, ".")[0]))
+    | where NombreCorto in (Dispositivos)
     | where ActionType in ("ScheduledTaskCreated", "AntivirusDetection")
-    | summarize Valor = strcat(count(), " eventos: ", strcat_array(make_set(ActionType), ", ")) by Objeto = DeviceName
-    | extend Superficie = "Dispositivo")
-| project Superficie, Objeto, Valor
+    | summarize Eventos = count(), Tipos = make_set(ActionType) by Objeto = NombreCorto;
+let Dispositivo =
+    BaseDispositivos
+    | join kind=leftouter DispositivoEventos on Objeto
+    | project Superficie = "Dispositivo", Objeto,
+              Resultado = strcat("eventos=", tostring(coalesce(Eventos, tolong(0))),
+                                 "; tipos=",
+                                 iif(isempty(tostring(Tipos)), "ninguno", strcat_array(Tipos, ", ")));
+union Identidad, Correo, Dispositivo
+| project Superficie, Objeto, Resultado
+| order by Superficie asc, Objeto asc
 ```
 
-Paso 2. Identidad: en **Identity Protection > Usuarios en riesgo**, anotar el estado final de cada cuenta del lote. En **Acceso condicional**, confirmar el estado de `XDR-LAB-CA01` y `XDR-LAB-CA02`.
+2. Sustituye `[TENANT]` por el dominio inicial del tenant y `Corte` por la hora UTC exacta en que terminó la Actividad 3. No uses `ago()` para representar una hora fija.
+3. En [Usuarios en riesgo](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers), registra el estado final de las cuatro cuentas del lote y de Elena como control fuera del lote.
+4. Comprueba el estado de las políticas `XDR-LAB-CA01-Riesgo-Usuario-Alto` y `XDR-LAB-CA02-Riesgo-Inicio-Medio-Alto`.
+5. Comprueba las reglas de flujo y la regla de reenvío de Carla.
+6. Confirma los mensajes de campaña recibidos por destinatario; valida su ubicación real en Threat Explorer.
+7. En el inventario de dispositivos, confirma el aislamiento y el análisis completo.
+8. Completa la tabla con tres columnas:
+   - Acción ejecutada.
+   - Resultado comprobado.
+   - Pendiente o limitación.
 
-Paso 3. Correo: volver a ejecutar en Exchange Online `Get-TransportRule | Where-Object { $_.SetSCL -eq -1 }` y `Get-InboxRule -Mailbox carla.rios@[TENANT].onmicrosoft.com`, y confirmar en Threat Explorer que no hay mensajes nuevos de la campaña en bandejas de entrada.
+**Verificación:** ninguna acción ejecutada se marca como comprobada sin evidencia.
 
-Paso 4. Dispositivo: confirmar en la página de cada equipo el estado de aislamiento, el resultado del análisis completo y que no hay alertas activas nuevas.
+### Actividad 5. Cerrar o mantener el incidente
 
-Paso 5. Completar en el informe la tabla **Estado posterior por superficie** con tres columnas distintas: **Acción ejecutada**, **Resultado comprobado** (con su evidencia) y **Pendiente o limitación**. No marcar como comprobado nada que solo se haya ejecutado.
+#### Paso a paso
 
-> ✅ **Comprobación:** La tabla de estado posterior distingue para cada superficie lo ejecutado, lo comprobado y lo pendiente.
+1. Revisa el estado posterior por superficie.
+2. Decide con el instructor si el incidente puede resolverse.
+3. Resuelve el incidente solo si no quedan pendientes críticos y las acciones relevantes tienen resultado comprobado.
+4. Si se resuelve:
+   - Abre el incidente en [Microsoft Defender](https://security.microsoft.com/incidents).
+   - Selecciona **Administrar incidente**.
+   - Cambia el estado a **Resuelto**.
+   - Elige la clasificación y determinación que correspondan.
+   - Escribe un comentario que resuma el informe.
+5. Si no se resuelve:
+   - Conserva el estado **En curso**.
+   - Agrega `Pendiente-Verificacion`.
+   - Indica el responsable y la evidencia necesaria.
+6. Actualiza el caso solo si se creó en el sistema disponible.
+7. Guarda el informe y la bitácora en `C:\XdrCurso`.
+8. Entrega ambos archivos por el canal indicado por el instructor.
 
-### Tarea 5. Cerrar o mantener el incidente y entregar el informe (12 min)
+**Verificación:** el estado del incidente coincide con el informe y todos los pendientes tienen responsable o limitación.
 
-**Objetivo de la tarea:** Decidir el estado final del incidente de forma trazable.
-
-Paso 1. Con la tabla de estado posterior, decidir con el instructor si el incidente puede resolverse. Criterio: solo se resuelve si las tres superficies tienen resultado comprobado y no quedan pendientes críticos.
-
-Paso 2. Si se resuelve: en **Administrar incidente**, cambiar el estado a **Resuelto**, elegir la clasificación **Verdadero positivo** con la determinación que corresponda y escribir un comentario con el resumen del informe.
-
-Paso 3. Si no se resuelve: mantener el estado **En curso**, agregar la etiqueta `Pendiente-Verificacion` y escribir en el comentario los pendientes y su responsable.
-
-Paso 4. Si en la Práctica 1 creaste un caso en **Cases**, actualizar su estado con el mismo criterio.
-
-Paso 5. Guardar el informe final y la bitácora en `C:\XdrCurso` y entregarlos al instructor por el canal indicado.
-
-> ✅ **Comprobación:** El incidente tiene un estado final coherente con el informe y el informe está entregado.
-
-### Resultado esperado
+## Resultado esperado
 
 Al finalizar la práctica deberás contar con:
 
-- El informe final con las relaciones del caso, los asuntos pendientes investigados y el estado posterior por superficie.
-- Las entradas de bloqueo del dominio y la URL de la campaña y el indicador de dominio en Defender for Endpoint.
-- `XDR-WS01` liberado o mantenido en aislamiento con su justificación.
-- El incidente `XDR-LAB · Caso Altavista` resuelto o en curso, con un comentario que refleja lo comprobado y lo pendiente.
+- Un informe final que consolida las evidencias de las tres superficies.
+- Cada asunto pendiente con su respuesta y fuente.
+- Las acciones aprobadas verificadas.
+- XDR-WS01 liberado o mantenido aislado con justificación.
+- El incidente resuelto o mantenido en curso según evidencia.
+- La bitácora entregada como registro del caso.
 
-<!-- Agregar captura del resultado esperado: ../images/p05-resultado.png -->
+## Continuidad del caso
 
-## Resumen
+Esta práctica cierra el caso del taller. Conserva la bitácora y el informe para futuras prácticas de respuesta.
 
-Durante esta práctica:
+No debes borrar evidencia antes de que el instructor la revise.
 
-- Consolidaste las evidencias de identidad, correo y dispositivo del mismo caso.
-- Investigaste los asuntos pendientes con Advanced Hunting y Exchange Online.
-- Coordinaste las acciones de contención y remediación con aprobación del instructor.
-- Diferenciaste las acciones ejecutadas de los resultados comprobados y documentaste las limitaciones.
-
-**Continuidad del caso:** con esta práctica se cierra el caso del taller. Conserva la bitácora y el informe como referencia para tus propios procedimientos de respuesta.
-
-## Solución de problemas frecuentes
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| No se puede crear la entrada Bloquear en la lista de inquilino | La entrada ya existe o falta el rol | Buscar la entrada existente y ampliar su caducidad; comprobar el rol Security Administrator. |
-| El indicador de URL no se aplica | Falta habilitar **Indicadores de red personalizados** y la protección de red | El instructor debe revisar **Características avanzadas** (Setup Guide, sección 4). |
-| `Get-MessageTraceV2` no existe | Versión anterior del módulo ExchangeOnlineManagement | Actualizar con `Update-Module ExchangeOnlineManagement` o usar el seguimiento de mensajes del portal. |
-| No se puede liberar el aislamiento | Otra acción está en curso en el equipo | Esperar a que termine en Action Center y volver a intentarlo. |
-
-## Recursos opcionales y referencias
+## Referencias
 
 - [Respuesta a incidentes en Microsoft Defender XDR](https://learn.microsoft.com/es-es/defender-xdr/incidents-overview)
-- [Lista de permitidos y bloqueados del inquilino](https://learn.microsoft.com/es-es/defender-office-365/tenant-allow-block-list-about)
-- [Indicadores de dirección URL y dominio](https://learn.microsoft.com/es-es/defender-endpoint/indicator-ip-domain)
-- [Seguimiento de mensajes en Exchange Online](https://learn.microsoft.com/es-es/exchange/monitoring/trace-an-email-message/message-trace-modern-eac)
 - [Resolver incidentes](https://learn.microsoft.com/es-es/defender-xdr/manage-incidents#resolve-an-incident)
+- [Permitir o bloquear correo no deseado](https://learn.microsoft.com/es-es/defender-office-365/tenant-allow-block-list-about)
+- [Indicadores de URL y dominio](https://learn.microsoft.com/es-es/defender-endpoint/indicator-ip-domain)
+- [Seguimiento de mensajes en Exchange](https://learn.microsoft.com/es-en/exchange/monitoring/trace-an-email-message/message-trace-modern-eac)
 
 ---
 
-[⬅ Anterior: Práctica 4](../Capitulo04/README.md) · [Inicio](../README.md)
+[Anterior: Práctica 4](../Capitulo04/README.md) · [Inicio](../README.md)
